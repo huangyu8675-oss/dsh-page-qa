@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8" />
+<style>
+  :root { color-scheme: light dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 8px; font: 13px/1.4 system-ui, "Segoe UI", "Microsoft YaHei", sans-serif; width: 190px; }
+  button {
+    display: block; width: 100%; margin: 4px 0; padding: 7px 10px;
+    border: 1px solid #d0d3d7; border-radius: 8px; background: #fff;
+    font-size: 13px; color: inherit; cursor: pointer; text-align: left;
+  }
+  button:hover { background: #eef3fb; border-color: #4c8bf5; }
+  button .ico { display: inline-block; width: 18px; color: #4c8bf5; }
+  .tip { font-size: 11px; color: #888; margin-top: 6px; text-align: center; }
+</style>
+</head>
+<body>
+  <button id="side"><span class="ico">◧</span>打开侧边栏</button>
+  <button id="page"><span class="ico">⛶</span>打开 DSH 页面</button>
+  <div class="tip" id="tip">对话侧边栏：采集当前页 + DSH 会话</div>
+  <script src="popup.js"></script>
+</body>
+</html>

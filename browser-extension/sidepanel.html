@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>DSH 页面问答 · 对话侧边栏</title>
+<style>
+  :root { color-scheme: light dark; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    display: flex; flex-direction: column;
+    font: 13px/1.5 system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
+    background: #f5f6f8; color: #1a1a1a; overflow: hidden;
+  }
+  button { cursor: pointer; border: 1px solid #d0d3d7; background: #fff; border-radius: 6px;
+    padding: 4px 8px; font-size: 12px; color: inherit; }
+  button.pri { background: #4c8bf5; color: #fff; border-color: #4c8bf5; }
+  button.ghost { background: transparent; border-color: transparent; }
+  button:disabled { opacity: .5; cursor: default; }
+
+  /* ── 顶栏：单行精简 ── */
+  header {
+    display: flex; align-items: center; gap: 6px;
+    padding: 5px 8px; border-bottom: 1px solid #e3e5e8; background: #fff;
+    white-space: nowrap; flex: none;
+  }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: #bbb; flex: none; }
+  .dot.ok { background: #2ecc71; } .dot.err { background: #e74c3c; }
+  header label { display: flex; align-items: center; gap: 3px; font-size: 12px; }
+  header select { font-size: 12px; border: 1px solid #d0d3d7; border-radius: 6px; padding: 2px 4px; }
+  header #capBtn { margin-left: auto; }
+
+  /* ── 设置区 ── */
+  #settings { padding: 8px 10px; border-bottom: 1px solid #e3e5e8; background: #fafbfc; font-size: 12px; }
+  #settings .f { display: flex; gap: 6px; align-items: center; margin: 4px 0; }
+  #settings label { width: 78px; flex: none; color: #555; }
+  #settings input { flex: 1; min-width: 0; padding: 5px 7px; border: 1px solid #d0d3d7;
+    border-radius: 6px; font-size: 12px; outline: none; }
+  #settings input:focus { border-color: #4c8bf5; }
+  #settings .row { display: flex; gap: 6px; margin-top: 6px; align-items: center; }
+  #setMsg { font-size: 11px; color: #2ecc71; }
+  #setMsg.err { color: #e74c3c; }
+
+  /* ── 主体 ── */
+  main { flex: 1; display: flex; min-height: 0; }
+
+  #left { width: 270px; flex: none; display: flex; flex-direction: column; min-height: 0;
+    background: #fff; border-right: 1px solid #e3e5e8; overflow: hidden; }
+  #left.hidden { display: none; }
+  #resizer { width: 5px; flex: none; cursor: col-resize; background: #e3e5e8;
+    transition: background .15s; }
+  #resizer:hover, #resizer.drag { background: #4c8bf5; }
+  #right { flex: 1; min-width: 0; display: flex; flex-direction: column; min-height: 0; position: relative; }
+
+  /* ── 右栏顶部：极矮当前上下文条 ── */
+  #ctxbar { display: flex; align-items: center; gap: 6px; height: 26px; flex: none;
+    padding: 0 4px 0 2px; border-bottom: 1px solid #e3e5e8; background: #fff; font-size: 11px; }
+  #foldBtn { border: 0; background: transparent; padding: 0 4px; font-size: 12px; line-height: 1;
+    color: #666; }
+  #foldBtn:hover { color: #4c8bf5; }
+  #ctxInfo { color: #666; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
+
+  #dsh { flex: 1; width: 100%; border: 0; background: #fff; }
+  #dshHint { position: absolute; inset: 26px 0 0; display: none; align-items: center; justify-content: center;
+    background: rgba(255,255,255,.92); text-align: center; font-size: 12px; color: #555; padding: 20px; }
+  #dshHint.show { display: flex; }
+
+  /* ── 本地模式：插件自建纯问答界面 ── */
+  #qaPanel { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+  #qaPanel[hidden] { display: none; }
+  #qaRelay { flex: none; padding: 3px 8px; font-size: 10px; background: #fafbfc;
+    border-bottom: 1px solid #e3e5e8; color: #999; display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+  #qaPageCount { flex: none; color: #666; white-space: nowrap; }
+  #qaClearCtxBtn { flex: none; font-size: 10px; padding: 0 5px; }
+  #qaTools { display: flex; gap: 3px; align-items: center; flex: none; flex-wrap: wrap;
+    padding: 4px 5px; border-bottom: 1px solid #e3e5e8; background: #fafbfc; }
+  #qaTools select { font-size: 10px; border: 1px solid #d0d3d7; border-radius: 5px;
+    padding: 1px 2px; max-width: 74px; background: #fff; }
+  #qaTools button { font-size: 10px; padding: 1px 5px; }
+  #qaMsgs { flex: 1; min-height: 0; overflow-y: auto; padding: 8px; background: #f5f6f8; }
+  .qaMsg { margin-bottom: 10px; }
+  .qaMsg .q { background: #4c8bf5; color: #fff; padding: 6px 9px; border-radius: 8px 8px 2px 8px;
+    font-size: 12px; white-space: pre-wrap; word-break: break-word; margin-left: 24px; }
+  .qaMsg .a { background: #fff; color: #1a1a1a; padding: 6px 9px; border-radius: 8px 8px 8px 2px;
+    font-size: 12px; white-space: pre-wrap; word-break: break-word; margin-right: 24px; margin-top: 5px;
+    border: 1px solid #e3e5e8; }
+  .qaMsg .a.pending { color: #999; font-style: italic; }
+  .qaMsg .a.err { color: #c0392b; border-color: #f3c2bc; }
+  .qaEmpty { color: #999; font-size: 11px; text-align: center; padding: 24px 8px; line-height: 1.7; }
+  #qaInputRow { display: flex; gap: 6px; align-items: flex-end; flex: none;
+    padding: 7px 8px; border-top: 1px solid #e3e5e8; background: #fff; }
+  #qaInput { flex: 1; min-height: 44px; max-height: 120px; resize: vertical; font: 12px/1.5 inherit;
+    border: 1px solid #d0d3d7; border-radius: 6px; padding: 6px 8px; outline: none; }
+  #qaInput:focus { border-color: #4c8bf5; }
+  #qaSend { flex: none; }
+  #qaDiagBtn { flex: none; font-size: 11px; padding: 2px 6px; }
+  #qaDiag { flex: none; max-height: 210px; overflow-y: auto; background: #1e1e1e; color: #d4d4d4;
+    font: 10px/1.5 ui-monospace, Consolas, monospace; padding: 6px 8px; white-space: pre-wrap;
+    word-break: break-all; border-top: 1px solid #333; }
+  #qaDiag[hidden] { display: none; }
+  #qaDiag .ok { color: #4ec9b0; } #qaDiag .warn { color: #dcdcaa; } #qaDiag .err { color: #f48771; }
+  #qaDiag .dim { color: #858585; }
+
+  /* ── 左栏内部 ── */
+  .card { padding: 8px 10px; border-bottom: 1px solid #eee; background: #fafbfc; }
+  .ctitle { font-size: 12px; font-weight: 600; overflow: hidden; text-overflow: ellipsis;
+    white-space: nowrap; }
+  .curl { font-size: 10px; color: #888; overflow: hidden; text-overflow: ellipsis;
+    white-space: nowrap; margin-top: 2px; }
+  .cmeta { font-size: 11px; color: #4c8bf5; margin-top: 3px; }
+  .h { display: flex; align-items: center; gap: 6px; padding: 7px 10px 4px;
+    font-size: 12px; font-weight: 600; }
+  .h .cnt { font-size: 11px; color: #888; font-weight: 400; }
+  .h button { margin-left: auto; }
+  .pages { flex: 1; overflow-y: auto; padding: 2px 6px 8px; min-height: 0; }
+  .pg { padding: 5px 7px; border-radius: 6px; font-size: 11px; cursor: pointer; }
+  .pg:hover { background: #f0f3f7; }
+  .pg .c { color: #4c8bf5; font-weight: 700; }
+  .pg .t { color: #333; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .pg .m { color: #999; font-size: 10px; }
+  .pg.cur { background: #eaf1fd; }
+  .pg .copy { float: right; color: #999; font-size: 10px; display: none; }
+  .pg:hover .copy { display: inline; }
+  .pg .pgdel { float: right; margin-left: 6px; color: #bbb; background: none; border: none; font-size: 10px; cursor: pointer; padding: 0 3px; display: none; line-height: 1.4; }
+  .pg:hover .pgdel { display: inline; }
+  .pg .pgdel:hover { color: #e5484d; }
+  .pg .cam { float: right; margin-left: 6px; color: #2ecc71; font-size: 11px; display: none; line-height: 1.4; }
+  .pg.has-shot .cam { display: inline; }
+  .pg .cam:hover { text-decoration: underline; }
+  .empty { color: #999; font-size: 11px; padding: 10px; text-align: center; }
+
+  /* toast */
+  #toast { position: fixed; left: 10px; right: 10px; bottom: 12px; background: #333;
+    color: #fff; font-size: 12px; padding: 8px 10px; border-radius: 8px; display: none;
+    z-index: 99; box-shadow: 0 2px 8px rgba(0,0,0,.25); }
+  #toast.show { display: block; }
+</style>
+</head>
+<body>
+  <header>
+    <span class="dot" id="connDot"></span>
+    <label title="自动采集开关"><input type="checkbox" id="autoChk" /> 自动</label>
+    <select id="modeSel" title="采集范围（与壳程序一致）">
+      <option value="current">当前页</option>
+      <option value="all">全部页</option>
+    </select>
+    <button id="capBtn" class="pri" title="手动采集（按上方采集范围执行）">采集</button>
+    <button id="shotBtn" title="截图当前页并加入上下文（覆盖读不到正文的页面）">📷</button>
+    <button id="setBtn" class="ghost" title="服务器设置">⚙</button>
+  </header>
+
+  <section id="settings" hidden>
+    <div class="f" style="color:#888"><label>当前版本</label><span id="verTag"></span><span id="activeTag" style="margin-left:auto"></span></div>
+    <div class="f"><label>桥目标</label>
+      <select id="profileSel" title="切换桥目标：服务器 / Win 本地 Desktop / 自定义"></select>
+      <button id="addProfileBtn" class="ghost" title="把下面填写的地址保存为自定义目标（同地址不会重复）">+ 存为预设</button>
+      <button id="delProfileBtn" class="ghost" title="删除当前选中的自定义目标（内置目标不可删）">✕ 删除</button>
+    </div>
+    <div class="f"><label>服务器地址</label><input id="sHost" placeholder="127.0.0.1 或你的服务器地址" /></div>
+    <div class="f"><label>桥端口</label><input id="sPort" type="number" placeholder="7210" /></div>
+    <div class="f"><label>DSH 链接</label><input id="sDshUrl" placeholder="https://<你的服务器>:3083/?token=…" /></div>
+    <div class="f"><label>自动清空</label>
+      <select id="clearSel" title="上下文数据自动清空方式">
+        <option value="off">关闭（仅手动清空）</option>
+        <option value="panel-close">每次关闭侧边栏时清空</option>
+        <option value="browser-start">浏览器下次启动时清空</option>
+        <option value="count">超过页面数上限时清空</option>
+      </select>
+    </div>
+    <div class="f" id="clearLimitRow" hidden><label>页面上限</label><input id="clearLimit" type="number" min="5" max="500" placeholder="50" /></div>
+    <div class="row">
+      <button id="saveSet" class="pri">保存</button>
+      <button id="testBtn" class="ghost">测试连接</button>
+      <button id="openDshBtn" class="ghost" title="在新标签打开 DSH（用于信任自签证书）">新标签打开 DSH</button>
+      <span id="setMsg"></span>
+    </div>
+  </section>
+
+  <main>
+    <section id="left" class="hidden">
+      <div class="card">
+        <div class="ctitle" id="curTitle">（当前标签页）</div>
+        <div class="curl" id="curUrl"></div>
+        <div class="cmeta" id="curMeta"></div>
+      </div>
+      <div class="h">页面上下文 <span class="cnt" id="pgCnt"></span>
+        <button id="clearAllBtn" title="清空全部上下文（编号重新从 P1 开始）" class="ghost">清空</button>
+        <button id="refresh" class="ghost" title="刷新列表">↻</button></div>
+      <div class="pages" id="pages"><div class="empty">（暂无页面记录）</div></div>
+    </section>
+    <div id="resizer" title="拖动横向调整宽度"></div>
+    <section id="right">
+      <div id="ctxbar">
+        <button id="foldBtn" title="收起/展开页面上下文">◀</button>
+        <span id="ctxInfo">上下文：—</span>
+        <button id="fullBtn" title="在新标签打开网页版 DSH（全屏）">全屏 ↗</button>
+      </div>
+      <iframe id="dsh" title="DSH 会话"></iframe>
+      <div id="dshHint">DSH 加载中…<br /><button id="dshHintBtn" class="pri" style="margin-top:8px">在新标签打开 DSH</button></div>
+
+      <!-- 本地 Desktop 模式：插件自建纯问答界面（会话 / 工作区 / 预设 / 模型 + 提问转发） -->
+      <div id="qaPanel" hidden>
+        <div id="qaRelay"><span id="qaRelayStatus">转发器状态：检测中…</span><span id="qaPageCount" title="本次已采集的网页数">页面 0</span><button id="qaClearCtxBtn" class="ghost" title="清空已采集的网页上下文缓存">清空</button></div>
+        <div id="qaTools">
+          <select id="qaAttachSel" title="随问题附带的页面范围"><option value="current">当前页</option><option value="all">全部页</option><option value="none">仅索引</option></select>
+          <select id="qaSessionSel" title="会话"><option value="">（会话加载中）</option></select>
+          <button id="qaNewBtn" class="ghost" title="新建会话">＋</button>
+          <select id="qaWorkspaceSel" title="工作区"><option value="">工作区</option></select>
+          <select id="qaPresetSel" title="预设"><option value="">预设</option></select>
+          <select id="qaModelSel" title="模型"><option value="">模型</option></select>
+        </div>
+        <div id="qaMsgs"><div class="qaEmpty">本地 DSH Desktop 问答<br />下方输入问题，转发到 DSH 桌面会话<br />你浏览过的网页会随问题一起带上（P1..Pn）<br />回答会镜像回这里</div></div>
+        <div id="qaInputRow">
+          <textarea id="qaInput" placeholder="输入问题，转发到 DSH Desktop…"></textarea>
+          <button id="qaSend" class="pri">发送</button>
+          <button id="qaDiagBtn" class="ghost" title="拉取转发链路日志，排查问题卡在哪一环">诊断</button>
+        </div>
+        <div id="qaDiag" hidden></div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast"></div>
+  <script src="sidepanel.js"></script>
+</body>
+</html>

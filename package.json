@@ -14,7 +14,10 @@
     "lib/*.js",
     "lib/*.cjs",
     "lib/pageqa-settings.html",
-    "cordis.patch.yml"
+    "browser-extension/**",
+    "cordis.patch.yml",
+    "LICENSE",
+    "README*"
   ],
   "dsh": {
     "bundle": {

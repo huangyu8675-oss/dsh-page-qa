@@ -1,0 +1,28 @@
+{
+  "manifest_version": 3,
+  "name": "DSH 页面问答 · 对话侧边栏",
+  "version": "0.4.12",
+  "description": "本地 Desktop 模式自带问答界面, 通用深度提取回答 + manager 读取, 经 :7210 桥转发到 DSH 桌面会话并镜像回答",
+  "permissions": [
+    "sidePanel",
+    "tabs",
+    "scripting",
+    "storage",
+    "activeTab",
+    "declarativeNetRequest"
+  ],
+  "host_permissions": [
+    "<all_urls>"
+  ],
+  "action": {
+    "default_title": "DSH 页面问答 · 对话侧边栏",
+    "default_popup": "popup.html"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "side_panel": {
+    "default_path": "sidepanel.html"
+  },
+  "minimum_chrome_version": "114"
+}
