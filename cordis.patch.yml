@@ -1,0 +1,4 @@
+# dsh-page-qa: 注册到 web profile roster（一行即可）
+- insert:
+    - id: dsh-page-qa
+      name: 'dsh-page-qa'

@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>DSH 页面问答 · 服务端配置</title>
+<style>
+  :root { color-scheme: light dark; }
+  * { box-sizing: border-box; }
+  body { font: 14px/1.6 -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+         margin: 0; padding: 24px; background: #f6f7f9; color: #1c1e21; }
+  body.dark { background: #15181c; color: #e6e8eb; }
+  .wrap { max-width: 860px; margin: 0 auto; }
+  h1 { font-size: 20px; margin: 0 0 4px; }
+  .sub { color: #6b7280; margin: 0 0 20px; font-size: 13px; }
+  .card { background: #fff; border: 1px solid #e4e7ec; border-radius: 12px; padding: 18px 20px; margin-bottom: 16px; }
+  body.dark .card { background: #1e2228; border-color: #2c313a; }
+  .card h2 { font-size: 15px; margin: 0 0 12px; display: flex; align-items: center; gap: 8px; }
+  .row { display: flex; align-items: center; gap: 10px; padding: 6px 0; flex-wrap: wrap; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: #c4c8cf; }
+  .dot.ok { background: #2ecc71; } .dot.bad { background: #e74c3c; }
+  code, .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12.5px; }
+  .kv { display: grid; grid-template-columns: 120px 1fr; gap: 4px 12px; }
+  .kv b { color: #6b7280; font-weight: 600; }
+  a.link { color: #2563eb; word-break: break-all; }
+  button { font: inherit; font-size: 13px; padding: 7px 14px; border-radius: 8px; border: 1px solid #d0d5dd;
+           background: #fff; cursor: pointer; }
+  button.primary { background: #2563eb; color: #fff; border-color: #2563eb; }
+  body.dark button { background: #2a2f37; color: #e6e8eb; border-color: #3a404a; }
+  body.dark button.primary { background: #2563eb; color: #fff; border-color: #2563eb; }
+  .seg { display: inline-flex; border: 1px solid #d0d5dd; border-radius: 8px; overflow: hidden; }
+  .seg button { border: 0; border-radius: 0; background: #fff; }
+  .seg button.on { background: #2563eb; color: #fff; }
+  body.dark .seg { border-color: #3a404a; } body.dark .seg button { background: #23272e; }
+  .box { background: #0f1115; color: #e6e8eb; border-radius: 8px; padding: 14px 16px; font-size: 12px;
+         white-space: pre-wrap; overflow-x: auto; margin-top: 8px; }
+  .note { font-size: 12.5px; color: #6b7280; margin: 8px 0 0; }
+  .ok1 { color: #2ecc71; font-weight: 600; } .bad1 { color: #e74c3c; font-weight: 600; }
+  .hide { display: none; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>DSH 页面问答 · 服务端配置</h1>
+  <p class="sub">pageqa-server · 由插件自带、免 root、免 nginx、免 patch。本页由服务端渲染，可复制给任何人/智能体照做。</p>
+
+  <div class="card">
+    <h2><span class="dot" id="s-dot"></span> 状态自检</h2>
+    <div class="kv" id="status"></div>
+    <p class="note" id="status-note"></p>
+  </div>
+
+  <div class="card">
+    <h2>部署模式</h2>
+    <div class="row">
+      <span class="seg" id="mode-seg">
+        <button data-mode="auto" class="on">自动反代（推荐）</button>
+        <button data-mode="nginx">已有 Nginx</button>
+      </span>
+      <span class="note" id="mode-hint"></span>
+    </div>
+    <p class="note" id="mode-auto-note">自动反代：插件激活时自动拉起 pageqa-server，接管 3083（TLS + cookie 改写 + 桥合一）。若 3083 已被 nginx 占用会自动退出，不冲突。</p>
+    <p class="note hide" id="mode-nginx-note">已有 Nginx：关闭本机 pageqa-server 自动拉起（见下方 nginx 配置块），沿用你既有的 nginx 站点配置即可，桥透传 /page-qa/。</p>
+  </div>
+
+  <div class="card">
+    <h2>客户端配对信息（复制到浏览器插件「设置」</h2>
+    <div class="row"><b>DSH 访问链接</b></div>
+    <div class="row"><a class="link" id="pairing" href="#">—</a></div>
+    <div class="row">
+      <button class="primary" id="copy-pairing">复制 DSH 链接</button>
+      <button id="copy-bridge">复制桥地址</button>
+    </div>
+    <p class="note">把「DSH 访问链接」填进 Chrome 插件的 ⚙ 设置即可。链接自带 token，365 天内免重填。</p>
+  </div>
+
+  <div class="card">
+    <h2>客户端证书（每台浏览器机器装一次）</h2>
+    <div class="row">
+      <a class="link" id="cert-link" href="/pageqa/api/cert" target="_blank">下载自签证书 cert.pem</a>
+      <button id="copy-cert">复制证书 PEM 文本</button>
+    </div>
+    <p class="note">iframe 内无法点「继续访问」，所以每台客户端必须装一次证书（操作系统层信任）。分系统命令：</p>
+    <div class="box" id="cert-cmd"></div>
+  </div>
+
+  <div class="card" id="nginx-card">
+    <h2>已有 Nginx？复制这份配置</h2>
+    <p class="note">把下面整块写入 <code>/etc/nginx/sites-enabled/dsh</code>（或你的站点），<code>nginx -t &amp;&amp; nginx -s reload</code>。它终结 TLS、改写 cookie、并把 <code>/page-qa/</code> 透传给桥（7210）。</p>
+    <div class="box" id="nginx-block"></div>
+    <button id="copy-nginx">复制 Nginx 配置块</button>
+  </div>
+
+  <p class="note">端口暴露收敛：自动反代模式只暴露 3083（DSH + 桥合一）；桥 7210 不再单独对外。跨机使用务必在防火墙按源 IP 限流。</p>
+</div>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+if (prefersDark) document.body.classList.add("dark");
+
+const NGINX_BLOCK = `server {
+    listen 3083 ssl;
+    server_name _;
+    error_page 497 https://$host:$server_port$request_uri;
+    client_max_body_size 50m;
+
+    ssl_certificate     /etc/ssl/dsh-3083/cert.pem;   # 替换为你的证书
+    ssl_certificate_key /etc/ssl/dsh-3083/key.pem;
+
+    # dsh-ssh 需 loopback Host + Origin
+    location /api/dsh-ssh/ {
+        proxy_pass http://127.0.0.1:3084;
+        proxy_http_version 1.1;
+        proxy_set_header Host 127.0.0.1:3084;
+        proxy_set_header Origin http://127.0.0.1:3084;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection "upgrade";
+        proxy_buffering off; proxy_cache off;
+        proxy_read_timeout 86400s; proxy_send_timeout 86400s;
+    }
+    # task-board 拒收 X-Forwarded-For / CF-Connecting-IP
+    location /api/task-board/ {
+        proxy_pass http://127.0.0.1:3084;
+        proxy_http_version 1.1;
+        proxy_set_header Host 127.0.0.1:3084;
+        proxy_set_header Origin http://127.0.0.1:3084;
+        proxy_set_header X-Forwarded-For "";
+        proxy_set_header CF-Connecting-IP "";
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection "upgrade";
+        proxy_buffering off; proxy_cache off;
+        proxy_read_timeout 86400s; proxy_send_timeout 86400s;
+    }
+    # 桥：DSH 网页端会请求 /page-qa/（同域，避开混合内容）
+    location /page-qa/ {
+        proxy_pass http://127.0.0.1:7210/;
+        proxy_http_version 1.1;
+        proxy_set_header Host $http_host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    }
+    # DSH 本体；跨站 iframe 需改写会话 cookie
+    location / {
+        proxy_pass http://127.0.0.1:3084;
+        proxy_cookie_flags ~^dsh-auth- SameSite=None secure;
+        proxy_http_version 1.1;
+        proxy_set_header Host $http_host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection "upgrade";
+        proxy_buffering off; proxy_cache off;
+        proxy_read_timeout 86400s; proxy_send_timeout 86400s;
+    }
+}`;
+
+const CERT_CMD = `# 把 cert.pem 下载到客户端后：
+# Windows (管理员 PowerShell):
+#   Import-Certificate -FilePath cert.pem -CertStoreLocation Cert:\\LocalMachine\\Root
+# macOS:
+#   sudo security add-trusted-cert -d -r trustRoot -k /Library/Keychains/System.keychain cert.pem
+# Linux (Debian/Ubuntu):
+#   sudo cp cert.pem /usr/local/share/ca-certificates/dsh-page-qa.crt
+#   sudo update-ca-certificates
+# 装完重启浏览器生效。`;
+
+function esc(s){ return String(s).replace(/[&<>]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])); }
+
+async function load() {
+  let info;
+  try { info = await (await fetch("/pageqa/api/info")).json(); }
+  catch (e) { $("#status").innerHTML = '<span class="bad1">无法读取状态 API</span>'; return; }
+
+  const dot = $("#s-dot");
+  const allOk = info.dshReachable && info.bridgeReachable;
+  dot.className = "dot " + (allOk ? "ok" : "bad");
+  $("#status").innerHTML = [
+    ["监听端口", info.listenPort],
+    ["DSH 上游", info.dshUpstream + " → " + (info.dshReachable ? '<span class="ok1">可达</span>' : '<span class="bad1">不可达</span>')],
+    ["桥上游", info.bridgeUpstream + " @ " + info.bridgeSameOrigin + " → " + (info.bridgeReachable ? '<span class="ok1">可达</span>' : '<span class="bad1">不可达</span>')],
+    ["模式", info.mode],
+  ].map(([k,v]) => `<b>${k}</b><span>${v}</span>`).join("");
+  $("#status-note").textContent = allOk
+    ? "一切正常，复制上方 DSH 链接到插件即可使用。"
+    : "上游不可达：请确认 dsh web 在 3084 运行、桥在 7210 运行。";
+
+  $("#pairing").textContent = info.dshPairingUrl || "(未取到 token)";
+  $("#pairing").href = info.dshPairingUrl || "#";
+  $("#cert-link").href = "/pageqa/api/cert";
+  $("#cert-cmd").textContent = CERT_CMD;
+  $("#nginx-block").textContent = NGINX_BLOCK;
+
+  // 模式显示（自动反代为当前唯一自动路径；nginx 为说明性）
+  const seg = $("#mode-seg");
+  seg.querySelectorAll("button").forEach((b) => b.addEventListener("click", () => {
+    seg.querySelectorAll("button").forEach((x) => x.classList.remove("on"));
+    b.classList.add("on");
+    const m = b.dataset.mode;
+    $("#mode-auto-note").classList.toggle("hide", m !== "auto");
+    $("#mode-nginx-note").classList.toggle("hide", m !== "nginx");
+    $("#mode-hint").textContent = m === "nginx"
+      ? "提示：选定 Nginx 模式后，请停掉本机的 pageqa-server 自动拉起（否则 3083 冲突），并部署上方 nginx 块。"
+      : "";
+  }));
+}
+
+$("#copy-pairing").onclick = () => copyText($("#pairing").textContent, "DSH 链接已复制");
+$("#copy-bridge").onclick = () => copyText(location.origin + (location.origin.endsWith("/") ? "page-qa" : "/page-qa"), "桥地址已复制");
+$("#copy-cert").onclick = () => fetch("/pageqa/api/cert").then(r=>r.text()).then(t=>copyText(t, "证书 PEM 已复制"));
+$("#copy-nginx").onclick = () => copyText(NGINX_BLOCK, "Nginx 配置块已复制");
+
+function copyText(t, msg){
+  navigator.clipboard.writeText(t).then(()=>toast(msg), ()=>toast("复制失败，请手动选择"));
+}
+function toast(m){
+  const n = document.createElement("div");
+  n.textContent = m; n.style.cssText = "position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#111;color:#fff;padding:8px 16px;border-radius:8px;font-size:13px;z-index:99";
+  document.body.appendChild(n); setTimeout(()=>n.remove(), 1800);
+}
+
+load();
+</script>
+</body>
+</html>

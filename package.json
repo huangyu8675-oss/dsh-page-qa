@@ -1,0 +1,28 @@
+{
+  "name": "dsh-page-qa",
+  "version": "0.1.0",
+  "description": "侧边栏页面问答：把当前页面内容只读上行到 DSH 会话，结合记忆/知识库回答",
+  "type": "module",
+  "main": "lib/index.js",
+  "exports": {
+    ".": "./lib/index.js",
+    "./client": "./lib/client.js",
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "lib/*.js",
+    "lib/*.cjs",
+    "lib/pageqa-settings.html",
+    "cordis.patch.yml"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web"
+    }
+  },
+  "license": "MIT"
+}
