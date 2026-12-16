@@ -13,6 +13,12 @@ This is one feature split in two, both in this repo — neither half works alone
 
 The extension reads the current page and sends it to the bridge; the Host side receives it, forwards it into the DSH session, and shows the answer back in the DSH sidebar.
 
+![dsh-page-qa effect](docs/effect.png)
+
+## AI Toolbox
+
+This project is featured in the **AI Toolbox** channel of [全球 AI 智讯 (ai520.net)](https://ai520.net/tools/?utm_source=github&utm_medium=readme&utm_campaign=toolbox_readme) — one website with two channels: **NEWS** (curated AI dispatch) and **TOOLBOX** (self-built and hand-picked DSH tools). Browse the full [AI Toolbox](https://ai520.net/tools/?utm_source=github&utm_medium=readme&utm_campaign=toolbox_readme) for more tools and install guides.
+
 ## What to install
 
 | Component | Purpose | Required |

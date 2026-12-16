@@ -13,6 +13,12 @@
 
 浏览器扩展负责读当前页面并发到桥；Host 侧负责收内容、转发给 DSH 会话、把回答显示回 DSH 侧栏。只装一半用不了。
 
+![dsh-page-qa 效果示意](docs/effect.png)
+
+## AI 工具箱
+
+本项目收录于[「全球 AI 智讯」的 AI 工具箱频道](https://ai520.net/tools/?utm_source=github&utm_medium=readme&utm_campaign=toolbox_readme)——一个网站、两个频道：**资讯**（全球 AI 精选策展）与**工具**（自研与精选 DSH 工具）。更多工具和安装说明见 [AI 工具箱](https://ai520.net/tools/?utm_source=github&utm_medium=readme&utm_campaign=toolbox_readme)。
+
 ## 装什么
 
 | 组件 | 用途 | 必需 |
