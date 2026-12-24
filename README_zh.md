@@ -65,6 +65,8 @@ Chrome MV3 扩展  ──fetch──▶  Host 桥 :7210
 
 如需跨站 iframe 携带会话 cookie，执行 `browser-extension/scripts/patch-dsh-samesite-none.sh`（改 DSH 前先与维护者确认）。
 
+**侧栏显示 `forbidden`（DSH 0.3.0-rc.4+ / 0.4.15 部署说明）**：若「测试连接」显示「桥：OK · DSH：token 有效」，但侧栏内嵌的 DSH 页面返回 `forbidden`，原因是 DSH 新版 `api-request-trust` 在认证前拒绝 `Sec-Fetch-Site: cross-site` 和非 http(s) 的 `Origin`（扩展 iframe 为 `chrome-extension://`），与证书、Token 无关，插件本身无需升级。在 3083 可信 HTTPS 入口（nginx）的 `location /` 中把 `Sec-Fetch-Site` / `Sec-Fetch-Mode` / `Sec-Fetch-Dest` / `Origin` / `Referer` 置空后 `nginx -t && nginx -s reload`，刷新侧栏即可。完整配置与验证命令见 [CHANGELOG.md](CHANGELOG.md) 的 `0.4.15`。
+
 ### 配置项
 
 端口、绑定地址、证书 SAN 均可用环境变量覆盖：

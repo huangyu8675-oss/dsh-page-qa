@@ -65,6 +65,8 @@ The extension adapts to how you run DSH:
 
 If cross-site iframe cookie carrying is needed, apply `browser-extension/scripts/patch-dsh-samesite-none.sh` (confirm with the maintainer before modifying DSH).
 
+**Side panel shows `forbidden` (DSH 0.3.0-rc.4+ / 0.4.15 deployment note):** if "Test connection" reports "bridge OK · DSH token valid" while the embedded DSH iframe returns `forbidden`, DSH's newer `api-request-trust` rejects `Sec-Fetch-Site: cross-site` and non-http(s) `Origin` (`chrome-extension://` from the extension iframe) *before* authentication. This is unrelated to certificates or tokens, and no extension upgrade is required. On the trusted HTTPS entry (nginx on 3083), blank out the forwarded `Sec-Fetch-Site` / `Sec-Fetch-Mode` / `Sec-Fetch-Dest` / `Origin` / `Referer` headers in `location /`, then `nginx -t && nginx -s reload` and refresh the side panel. Full config and verification commands are in [CHANGELOG.md](CHANGELOG.md) under `0.4.15`.
+
 ### Configure
 
 Ports, bind address, and cert SAN are all env-overridable:
