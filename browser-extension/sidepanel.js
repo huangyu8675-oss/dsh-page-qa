@@ -606,6 +606,10 @@ async function init() {
     const r = await sw({ type: "testBridge" });
     const d = await sw({ type: "testDsh" });
     const bridgeOk = !!(r.health && r.health.ok);
+    const msg = $("setMsg");
+    // 每次测试先清掉上次残留的证书下载按钮
+    const oldLink = document.getElementById("certInstallLink");
+    if (oldLink) oldLink.remove();
     let dshText;
     if (d.local) {
       // 本地桥：桥健康即 DSH Desktop 可用
@@ -615,10 +619,21 @@ async function init() {
       dshText = d.ok ? (d.status === 303 ? "token 有效" : "已登录")
         : d.status === 401 ? "token 无效"
         : (d.error || "不可达");
-      if (d.certWarning && d.ok) dshText += "（自签证书已放行）";
+      if (d.certWarning && d.ok) {
+        dshText += "（浏览器未信任自签证书，需装证书）";
+        if (d.certDownload) {
+          const c = await loadCfg();
+          const a = document.createElement("a");
+          a.id = "certInstallLink";
+          a.className = "cert-link";
+          a.href = `http://${c.bridgeHost}:${c.bridgePort}${d.certDownload}`;
+          a.textContent = "下载服务器实际 TLS 证书";
+          msg.insertAdjacentElement("afterend", a);
+        }
+      }
     }
-    $("setMsg").className = bridgeOk && (d.ok || d.status === 303 || d.status === 200) ? "" : "err";
-    $("setMsg").textContent = `桥：${bridgeOk ? "OK" : "失败"} · DSH：${dshText}`;
+    msg.className = bridgeOk && d.ok ? "" : "err";
+    msg.textContent = `桥：${bridgeOk ? "OK" : "失败"} · DSH：${dshText}`;
   };
 
   $("openDshBtn").onclick = async () => {

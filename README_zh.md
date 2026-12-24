@@ -59,7 +59,9 @@ Chrome MV3 扩展  ──fetch──▶  Host 桥 :7210
 4. 打开 `https://<host>/pageqa/` 查看状态、下载并信任自签证书。
 5. 打开任意网页 → 在侧栏点"把本页发给 DSH" → 提问，回答出现在侧栏。
 
-**DSH 0.3.0-rc.4+ 升级提示**：DSH 的启动 Token 只允许在根路径 `GET /?token=...` 换发签名会话 Cookie（303 重定向 `./`），带 Token 访问其他 API 路径会返回 401；同时新版增加 Host/Origin 来源校验，浏览器访问的地址必须列进 `dsh web --trusted-host`。扩展 `0.4.13` 起在「测试连接」中直接探测你填写的完整 DSH 启动链接（并容错自签证书首次未信任），显示 `token 有效` / `已登录` / `token 无效`，不再误报 `DSH 不可达`。升级 DSH 后如状态异常，重新把 DSH 打印的带 `?token=` 启动链接填进扩展设置即可。
+**DSH 0.3.0-rc.4+ 升级提示**：DSH 的启动 Token 只允许在根路径 `GET /?token=...` 换发签名会话 Cookie（303 重定向 `./`），带 Token 访问其他 API 路径会返回 401；同时新版增加 Host/Origin 来源校验，浏览器访问的地址必须列进 `dsh web --trusted-host`。扩展 `0.4.13` 起在「测试连接」中直接探测你填写的完整 DSH 启动链接，显示 `token 有效` / `已登录` / `token 无效`，不再误报 `DSH 不可达`。升级 DSH 后如状态异常，重新把 DSH 打印的带 `?token=` 启动链接填进扩展设置即可。
+
+**`Failed to fetch` 与双证书坑（0.4.14 修复）**：MV3 扩展的 `fetch()` 无法忽略自签证书错误；浏览器未信任 3083 实际终结 TLS 的证书时，测试连接会报 `Failed to fetch`。此外，如果 3083 由 nginx 终结，nginx 的证书（如 `/etc/ssl/dsh-3083/cert.pem`）和插件自带 `pageqa-server` 的证书（`lib/server/cert.pem`）是两张不同证书，从 `/pageqa/` 下载安装后者对前者无效。`0.4.14` 起桥新增 `GET /dsh-probe`：只代探 `~/.dsh/latest-token.txt` 中受控的本机启动链接（以已知本机 CA pinned 校验，不关闭 TLS 校验），把真实的 `303/200/401` 和**服务端实际证书**一并返回；测试连接显示「token 有效（浏览器未信任自签证书，需装证书）」并给出「下载服务器实际 TLS 证书」按钮，下载安装后重启浏览器即可。
 
 如需跨站 iframe 携带会话 cookie，执行 `browser-extension/scripts/patch-dsh-samesite-none.sh`（改 DSH 前先与维护者确认）。
 

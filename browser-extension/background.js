@@ -520,16 +520,47 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
         if (!healthOk) return sendResponse({ code: 1, error: "桥未就绪（确认桥服务已启动）" });
         const url = dshUrlOf(cfg);
         if (!url) return sendResponse({ code: 1, error: "未配置 DSH 链接（请在设置里填 DSH 地址）" });
+        // DSH 探测目标只接受用户配置的站点地址，拒绝元数据/链路本地/凭据 URL。
+        let dshTarget;
+        try { dshTarget = new URL(url); } catch { return sendResponse({ code: 1, error: "DSH 链接格式错误" }); }
+        const badHost = /^(169\.254\.|metadata\.google\.internal$|metadata\.azure\.com$|100\.100\.100\.200$|fe80:|fc|fd)/i.test(dshTarget.hostname)
+          || !!(dshTarget.username || dshTarget.password);
+        if ((dshTarget.protocol !== "http:" && dshTarget.protocol !== "https:") || badHost) {
+          return sendResponse({ code: 1, error: "DSH 链接目标不允许" });
+        }
+        // 先走同源 HTTP 桥的 /dsh-probe（只探测服务器自己的 latest-token 链接）：
+        // 1) 自签证书未安装时 MV3 fetch 直连 HTTPS 会直接 Failed to fetch，桥代探可拿到
+        //    真实的 303/200/401 与服务器实际 TLS 证书；
+        // 2) 若用户已安装证书，再直连一次确认扩展侧链路也通。
+        let bridged = null;
+        try {
+          const pr = await fetch(bridgeBase(cfg) + "/dsh-probe");
+          if (pr && pr.ok) bridged = await pr.json();
+        } catch {}
         let r = null, certWarning = false, fetchErr = "";
         try {
           r = await fetch(url, { method: "GET", redirect: "manual" });
         } catch (e) {
           fetchErr = String((e && e.message) || e);
-          // MV3 扩展 fetch 不能跳过自签证书校验；刷新一次标签页通常可让 Chrome
-          // 对自签证书做出信任决定，之后再探测即可通过。未信任前不误报不可达。
+          // 若桥代探已确认 token 有效（303）或已登录（200），则不必为浏览器侧证书
+          // 未信任误报「不可达」，把真实证书和下载入口交给前端即可。
+          if (bridged && bridged.ok) {
+            return sendResponse({
+              code: 0,
+              status: bridged.status,
+              ok: true,
+              certWarning: true,
+              certPem: bridged.certPem || null,
+              certDownload: bridged.certDownload || null,
+              certTrusted: false,
+              note: "服务器 token 有效；浏览器未信任自签证书，请安装证书后重启浏览器。",
+            });
+          }
+          // MV3 扩展 fetch 不能跳过自签证书校验；静默开一次标签页让 Chrome
+          // 对自签证书做出信任决定，之后再探测即可通过。
           try {
             const parsed = new URL(url);
-            if (parsed.protocol === "https:" && /certificate|ssl|cert|security/i.test(fetchErr)) {
+            if (parsed.protocol === "https:" && /certificate|ssl|cert|security|Failed to fetch/i.test(fetchErr)) {
               const tab = await chrome.tabs.create({ url, active: false }).catch(() => null);
               if (tab && tab.id != null) {
                 await new Promise((resolve) => setTimeout(resolve, 1200));
@@ -543,13 +574,18 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
           }
         }
         const status = r ? r.status : 0;
-        const ok = status === 303 || status === 200;
+        const ok = status === 303 || status === 200 || !!(bridged && bridged.ok);
+        const realStatus = status || (bridged && bridged.status) || 0;
         return sendResponse({
           code: r ? 0 : 1,
-          status,
+          status: realStatus,
           ok,
-          certWarning: certWarning || /certificate|ssl|cert/i.test(fetchErr),
-          error: r ? undefined : `DSH 不可达（${fetchErr || "检查网络/证书"}）`,
+          certWarning: certWarning || /certificate|ssl|cert/i.test(fetchErr) || !!(bridged && bridged.certPem && bridged.certTrusted === false),
+          certPem: bridged && bridged.certPem ? bridged.certPem : null,
+          certDownload: bridged && bridged.certDownload ? bridged.certDownload : null,
+          certTrusted: bridged ? bridged.certTrusted : undefined,
+          note: bridged && bridged.ok && !r ? bridged.note : undefined,
+          error: ok ? undefined : `DSH 不可达（${fetchErr || (bridged && bridged.error) || "检查网络/证书"}）`,
         });
       }
       default:
