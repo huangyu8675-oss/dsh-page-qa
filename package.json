@@ -1,6 +1,6 @@
 {
   "name": "dsh-page-qa",
-  "version": "0.4.12",
+  "version": "0.4.13",
   "description": "Browser side panel that sends the current page read-only into your own DSH session & knowledge base for Q&A — no API key, local bridge, Web + Desktop modes",
   "type": "module",
   "main": "lib/index.js",

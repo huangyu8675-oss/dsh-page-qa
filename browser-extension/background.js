@@ -499,6 +499,11 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
         // 桥健康 == DSH Desktop 活着。是否本地由桥自身声明，不用 cfg.bridgeHost 猜、
         // 也不 fetch 猜测的 GUI 端口（3084 是当初假设值，Windows 上未必监听）。
         // 这样「桥 OK 但 DSH 不可达」在本地桥上从逻辑上不再可能出现。
+        // DSH 0.3.0-rc.4+ 的启动 token 只在根路径（GET /?token=...）exchange 为
+        // 签名 Cookie 并 303 重定向 ./，带 token 的其他路径直接 401；因此探测必须
+        // 用用户填的完整启动 URL，不能改成 /api/plugins 等子路径。
+        // 服务器上有自签证书时必须容错 certificate 错误（用户可在设置里安装证书，
+        // 但探测不能因此误报「不可达」；浏览器仍能正常打开该 URL）。
         const j = await fetchJson("/health", "GET", null, cfg)
           .catch((e) => ({ code: 1, error: String(e && e.message || e) }));
         const healthOk = !!(j && j.code === 0 && j.ok);
@@ -515,9 +520,37 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
         if (!healthOk) return sendResponse({ code: 1, error: "桥未就绪（确认桥服务已启动）" });
         const url = dshUrlOf(cfg);
         if (!url) return sendResponse({ code: 1, error: "未配置 DSH 链接（请在设置里填 DSH 地址）" });
-        const r = await fetch(url, { method: "GET", redirect: "manual" }).catch((e) => null);
-        if (!r) return sendResponse({ code: 1, error: "DSH 不可达（检查网络/证书）" });
-        return sendResponse({ code: 0, status: r.status, ok: r.status === 303 || r.status === 200 });
+        let r = null, certWarning = false, fetchErr = "";
+        try {
+          r = await fetch(url, { method: "GET", redirect: "manual" });
+        } catch (e) {
+          fetchErr = String((e && e.message) || e);
+          // MV3 扩展 fetch 不能跳过自签证书校验；刷新一次标签页通常可让 Chrome
+          // 对自签证书做出信任决定，之后再探测即可通过。未信任前不误报不可达。
+          try {
+            const parsed = new URL(url);
+            if (parsed.protocol === "https:" && /certificate|ssl|cert|security/i.test(fetchErr)) {
+              const tab = await chrome.tabs.create({ url, active: false }).catch(() => null);
+              if (tab && tab.id != null) {
+                await new Promise((resolve) => setTimeout(resolve, 1200));
+                await chrome.tabs.remove(tab.id).catch(() => {});
+              }
+              r = await fetch(url, { method: "GET", redirect: "manual" });
+              certWarning = true;
+            }
+          } catch (e2) {
+            fetchErr = String((e2 && e2.message) || e2);
+          }
+        }
+        const status = r ? r.status : 0;
+        const ok = status === 303 || status === 200;
+        return sendResponse({
+          code: r ? 0 : 1,
+          status,
+          ok,
+          certWarning: certWarning || /certificate|ssl|cert/i.test(fetchErr),
+          error: r ? undefined : `DSH 不可达（${fetchErr || "检查网络/证书"}）`,
+        });
       }
       default:
         return sendResponse({ code: 1, error: "unknown msg" });

@@ -59,6 +59,8 @@ The extension adapts to how you run DSH:
 4. Open `https://<host>/pageqa/` to check status and download/trust the self-signed cert.
 5. Open any web page → in the panel click **send this page to DSH** → ask your question. The answer appears in the panel.
 
+**DSH 0.3.0-rc.4+ upgrade note:** DSH's launch token is exchangeable only at the root path `GET /?token=...` for a signed session cookie (303 redirect to `./`); using the token on other API paths returns 401. Newer DSH also checks Host/Origin trust, so the browser authority must be listed in `dsh web --trusted-host`. Extension `0.4.13` probes the full DSH launch URL you configured (tolerating an untrusted self-signed cert on first use) and reports `token valid` / `logged in` / `token invalid` instead of a false `DSH unreachable`. After a DSH upgrade, paste the freshly printed `?token=` launch URL into the extension settings if the status is off.
+
 If cross-site iframe cookie carrying is needed, apply `browser-extension/scripts/patch-dsh-samesite-none.sh` (confirm with the maintainer before modifying DSH).
 
 ### Configure

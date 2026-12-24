@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "DSH 页面问答 · 对话侧边栏",
-  "version": "0.4.12",
+  "version": "0.4.13",
   "description": "只读采集当前网页送入你自己的 DSH 会话与知识库提问；支持 Web 侧栏与本地 Desktop 双模式，经本地桥转发，无需 API Key",
   "permissions": [
     "sidePanel",

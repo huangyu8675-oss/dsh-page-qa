@@ -59,6 +59,8 @@ Chrome MV3 扩展  ──fetch──▶  Host 桥 :7210
 4. 打开 `https://<host>/pageqa/` 查看状态、下载并信任自签证书。
 5. 打开任意网页 → 在侧栏点"把本页发给 DSH" → 提问，回答出现在侧栏。
 
+**DSH 0.3.0-rc.4+ 升级提示**：DSH 的启动 Token 只允许在根路径 `GET /?token=...` 换发签名会话 Cookie（303 重定向 `./`），带 Token 访问其他 API 路径会返回 401；同时新版增加 Host/Origin 来源校验，浏览器访问的地址必须列进 `dsh web --trusted-host`。扩展 `0.4.13` 起在「测试连接」中直接探测你填写的完整 DSH 启动链接（并容错自签证书首次未信任），显示 `token 有效` / `已登录` / `token 无效`，不再误报 `DSH 不可达`。升级 DSH 后如状态异常，重新把 DSH 打印的带 `?token=` 启动链接填进扩展设置即可。
+
 如需跨站 iframe 携带会话 cookie，执行 `browser-extension/scripts/patch-dsh-samesite-none.sh`（改 DSH 前先与维护者确认）。
 
 ### 配置项

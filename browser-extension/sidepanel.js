@@ -611,7 +611,11 @@ async function init() {
       // 本地桥：桥健康即 DSH Desktop 可用
       dshText = d.ok ? "本地 DSH 已连接（桥）" : (d.error || "本地桥未就绪");
     } else {
-      dshText = d.status === 303 || d.status === 200 ? "token 有效" : d.status === 401 ? "token 无效" : (d.error || "不可达");
+      // 303=启动 token 有效并换发 Cookie；200=已有有效 Cookie；401=token 失效需重开启动链接
+      dshText = d.ok ? (d.status === 303 ? "token 有效" : "已登录")
+        : d.status === 401 ? "token 无效"
+        : (d.error || "不可达");
+      if (d.certWarning && d.ok) dshText += "（自签证书已放行）";
     }
     $("setMsg").className = bridgeOk && (d.ok || d.status === 303 || d.status === 200) ? "" : "err";
     $("setMsg").textContent = `桥：${bridgeOk ? "OK" : "失败"} · DSH：${dshText}`;
