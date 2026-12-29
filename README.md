@@ -8,11 +8,11 @@
 ![Chrome MV3](https://img.shields.io/badge/Chrome-MV3-blue.svg?style=for-the-badge)
 ![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg?style=for-the-badge)
 
-We look at a lot of things in the browser every day: reports, admin panels, documents, papers, other people's product pages, customer tickets. When something catches your eye and you want an AI to look at it with you, you select, copy, switch to the chat window, paste, switch back. Not a big deal — except you do it many times a day.
+I built this for a simple reason. Most of what I need to look at during the day lives in the browser: reports, admin panels, documents, other people's product pages. When something looks off and I want to ask an AI about it, I select, copy, switch to the chat window, paste, switch back. If it is visual, I take a screenshot and then spend a paragraph explaining which part I mean.
 
-Worse, what gets copied is incomplete: the layout, the columns, the button states, the row that is highlighted red — none of that comes along. So you type another paragraph to describe it, and by the end you are tired of your own description.
+Dozens of times a day. The count is not the annoying part. The annoying part is that every time I switch windows, whatever I was in the middle of thinking slips away.
 
-`dsh-page-qa` is an attempt to close that gap: let your AI see what you see. Click the gray D in the toolbar and the page you are on enters the Chrome side panel as `P1`, wired to your own DSH session. Whatever page is on your screen is the page it gets.
+So I built `dsh-page-qa`: it lets the AI see the page I am looking at. Click the gray D in the toolbar and the page you are on enters the Chrome side panel as `P1`, wired to your own DSH session.
 
 ![dsh-page-qa side panel demo](docs/demo.gif)
 
@@ -20,15 +20,23 @@ Worse, what gets copied is incomplete: the layout, the columns, the button state
 
 ## How it works
 
-It is a Chrome extension. It has no model of its own and stores none of your data. Click the gray D in the toolbar, and the text and screenshot of the page you are on are read and sent through a local bridge on port 7210 into your own DSH session. Whatever page is on your screen is the page it gets.
+It is a Chrome extension. It has no model of its own and stores none of your data. Click the gray D in the toolbar and a side panel opens. The text and screenshot of the current page are read and sent through a local bridge on port 7210 into your own DSH session. What the page looks like to you is what the agent gets, with no retelling.
 
-Why a local bridge? Because your DSH sessions, memory and knowledge base already live on your machine. The bridge only hands the page over; there is no third-party service in between and no API key to set up. Capture is read-only: it never edits the page or submits a form. You can send the current tab, all tabs, or just the index, and collected pages are cleared when the panel closes, the browser starts, or a page limit is reached.
+The bridge is local because your DSH sessions, memory and knowledge base already live on your machine. It does one thing: hand the page over. No third-party service in between, and no API key to configure.
+
+Capture is read-only: it does not edit the page or submit a form. You can send the current tab, all tabs, or just the index. Collected pages are cleared when the panel closes, the browser restarts, or the page count hits its limit.
 
 ## What you can do with it
 
-Once both sides share the same page, the uses are not limited to one kind of work. Looking at a report or an admin list, ask why the columns do not add up or what a row means. Reading a long document, a paper or a competitor page, let it take notes as it reads and keep asking in the same session instead of re-copying everything. Stuck on an operation, ask which button to click or what to type in a field, and it answers from the page you are on while you do the clicking. Internal panels, legacy ERP, browser-only query pages with no API get an agent that sees the same interface a person does. Learning a new tool, checking a fact, reconciling a set of numbers — all of it is the same thing said differently: let the AI and you talk while looking at the same page.
+On a report or an admin list, ask why two columns do not match or what a row means. On a long document, a paper, or someone else's product page, have it take notes as you read and keep asking in the same session. Stuck on a step, ask which button comes next or what goes in a field; it answers from the page in front of you, and you still do the clicking. Internal panels, legacy ERP, browser-only query pages with no API: it sees the same interface you do.
 
-It does not click for you or submit forms. It does the "seeing" and the "aligning": put the AI in front of the same page as you, then figure things out together.
+Learning a tool, checking a fact, reconciling numbers: it is the same thing in the end. You and the AI are looking at one page, so the conversation can continue.
+
+It does not click for you or submit forms. It puts you and the AI on the same page; the judgment and the actions stay with you.
+
+If you spend the day in a browser, what you save is the window switching, the copying, the explaining, and the bit of context that usually gets lost in between.
+
+Open source under MIT, currently version 0.4.15. Install it, try one page, and see if it fits.
 
 ## Architecture
 
