@@ -8,23 +8,29 @@
 ![Chrome MV3](https://img.shields.io/badge/Chrome-MV3-blue.svg?style=for-the-badge)
 ![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg?style=for-the-badge)
 
-Sometimes you are staring at a report, an old admin panel, or a long article, and a question pops up: "why don't these columns add up?" or "which button do I click next?" The AI cannot see your screen, so you copy a chunk, switch windows, paste, copy again, switch back. A couple of rounds later the question is still there and your train of thought is not.
+We look at a lot of things in the browser every day: reports, admin panels, documents, papers, other people's product pages, customer tickets. When something catches your eye and you want an AI to look at it with you, you select, copy, switch to the chat window, paste, switch back. Not a big deal — except you do it many times a day.
 
-`dsh-page-qa` is built for that moment. Click the gray D in the toolbar and the page you are on enters the Chrome side panel as `P1`, wired to your own DSH session. Whatever is on your screen is what the agent gets — no retelling, and no API to add first.
+Worse, what gets copied is incomplete: the layout, the columns, the button states, the row that is highlighted red — none of that comes along. So you type another paragraph to describe it, and by the end you are tired of your own description.
 
-Once both sides share the same page, things flow: ask about the numbers in a report or a row in an admin list; keep what you read in the session and follow up without re-copying everything; ask which button to click or what to type in a field, and the agent answers from the page you are on while you do the clicking; and internal panels, legacy ERP, browser-only query screens with no API can finally show the AI the same interface you see.
+`dsh-page-qa` is an attempt to close that gap: let your AI see what you see. Click the gray D in the toolbar and the page you are on enters the Chrome side panel as `P1`, wired to your own DSH session. Whatever page is on your screen is the page it gets.
 
 ![dsh-page-qa side panel demo](docs/demo.gif)
 
 > The page and side panel in this clip are real screenshots; the browser toolbar and cursor are drawn for the demo, and the online status and sample answer come from a local test bridge. For the architecture diagram, see [docs/effect.svg](docs/effect.svg).
 
-## Why this exists
-
-It is not about guessing what is inside a system. It is about giving the agent the same view you have: the same rows, the same column that does not add up, the same button state. When both sides work from one page, it is easy to check each other. Reading a page, taking notes, guiding the next click and connecting a system with no API all follow from that.
-
-The tool is read-only, so it fits "read the page and tell me what to do next" rather than running a workflow on its own.
-
 ## How it works
+
+It is a Chrome extension. It has no model of its own and stores none of your data. Click the gray D in the toolbar, and the text and screenshot of the page you are on are read and sent through a local bridge on port 7210 into your own DSH session. Whatever page is on your screen is the page it gets.
+
+Why a local bridge? Because your DSH sessions, memory and knowledge base already live on your machine. The bridge only hands the page over; there is no third-party service in between and no API key to set up. Capture is read-only: it never edits the page or submits a form. You can send the current tab, all tabs, or just the index, and collected pages are cleared when the panel closes, the browser starts, or a page limit is reached.
+
+## What you can do with it
+
+Once both sides share the same page, the uses are not limited to one kind of work. Looking at a report or an admin list, ask why the columns do not add up or what a row means. Reading a long document, a paper or a competitor page, let it take notes as it reads and keep asking in the same session instead of re-copying everything. Stuck on an operation, ask which button to click or what to type in a field, and it answers from the page you are on while you do the clicking. Internal panels, legacy ERP, browser-only query pages with no API get an agent that sees the same interface a person does. Learning a new tool, checking a fact, reconciling a set of numbers — all of it is the same thing said differently: let the AI and you talk while looking at the same page.
+
+It does not click for you or submit forms. It does the "seeing" and the "aligning": put the AI in front of the same page as you, then figure things out together.
+
+## Architecture
 
 ```
 Browser page (current tab / all tabs)
