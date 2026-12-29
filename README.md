@@ -1,4 +1,4 @@
-# dsh-page-qa — Turn the page you're reading into AI context
+# dsh-page-qa — Let your AI see the page you see
 
 [English](README.md) | [简体中文](README.zh-CN.md)
 
@@ -8,9 +8,14 @@
 ![Chrome MV3](https://img.shields.io/badge/Chrome-MV3-blue.svg?style=for-the-badge)
 ![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg?style=for-the-badge)
 
-> Plenty of older systems have no API and no way to plug an agent in: internal admin panels, legacy ERP, report screens, query pages that only exist in a browser. A person can open them, but an agent cannot get in, so someone ends up copying text by hand or guessing from outdated docs. `dsh-page-qa` takes a different route: let the agent read the page you have open right now, through a Chrome side panel connected to your own DSH session.
+What you see on screen is what your AI sees. `dsh-page-qa` sends the text and screenshots of the page you have open (or every tab) through a local bridge into your own DSH session. The agent gets the same page you are looking at, without you retelling it and without changing the system first.
 
-Click the gray D icon in the toolbar and the current page shows up as P1 in the panel. The text and screenshots the agent gets are the same page you are looking at, with no paraphrasing and no need to add an API to the system first. That makes three kinds of work straightforward: analyzing what is on the page, turning what you read into notes across a DSH session, and getting guidance on what to click or fill in next — with you doing the clicking.
+Click the gray D icon in the toolbar and the current page shows up as P1 in the Chrome side panel, connected to your DSH session. It is not limited to one job:
+
+- **Analyze what is on the page**: ask where the columns in a report differ, or what a row in an admin list means
+- **Take notes**: keep what you read in a DSH session and ask follow-ups without re-copying everything
+- **Guide the next step**: ask which button to click, what to enter in a field, or which screen to check; the agent answers from the page you are on while you do the clicking
+- **Connect a system**: internal admin panels, legacy ERP, browser-only query pages with no API can still be read by the agent, the same view a person gets
 
 ![dsh-page-qa side panel demo](docs/demo.gif)
 
@@ -18,7 +23,7 @@ Click the gray D icon in the toolbar and the current page shows up as P1 in the 
 
 ## Why this exists
 
-It is not about guessing what is inside a system. It is about giving the agent the same view you have: the same rows, the same column that does not add up, the same button state. When both sides work from one page, it is easy to check each other. For systems with no API and no budget to add one, that is often the fastest way to get an agent involved at all.
+It is not about guessing what is inside a system. It is about giving the agent the same view you have: the same rows, the same column that does not add up, the same button state. When both sides work from one page, it is easy to check each other. Reading a page, taking notes, guiding the next click and connecting a system with no API all follow from that.
 
 The tool is read-only, so it fits "read the page and tell me what to do next" rather than running a workflow on its own.
 
