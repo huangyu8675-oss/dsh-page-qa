@@ -8,9 +8,9 @@
 ![Chrome MV3](https://img.shields.io/badge/Chrome-MV3-blue.svg?style=for-the-badge)
 ![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg?style=for-the-badge)
 
-> Reading a long article or paper and then asking your AI about it usually means copying paragraphs back and forth. `dsh-page-qa` does that from a Chrome side panel: it reads the page **read-only**, sends it through a local bridge into your own DSH session and knowledge base, and shows the answer in the same panel.
+> Plenty of older systems have no API and no way to plug an agent in: internal admin panels, legacy ERP, report screens, query pages that only exist in a browser. A person can open them, but an agent cannot get in, so someone ends up copying text by hand or guessing from outdated docs. `dsh-page-qa` takes a different route: let the agent read the page you have open right now, through a Chrome side panel connected to your own DSH session.
 
-It works with the DSH session you already have — no extra API key, no third-party service in the middle. You can pick the current tab, all tabs, or just the page index, and set collected pages to clear when the panel closes, when the browser starts, or after a page limit.
+Click the gray D icon in the toolbar and the current page shows up as P1 in the panel. The text and screenshots the agent gets are the same page you are looking at, with no paraphrasing and no need to add an API to the system first. That makes three kinds of work straightforward: analyzing what is on the page, turning what you read into notes across a DSH session, and getting guidance on what to click or fill in next — with you doing the clicking.
 
 ![dsh-page-qa side panel demo](docs/demo.gif)
 
@@ -18,7 +18,9 @@ It works with the DSH session you already have — no extra API key, no third-pa
 
 ## Why this exists
 
-Most AI browser sidebars upload your page to their own service and ask for an API key. If you already keep your sessions and knowledge base in DSH, all you need is a small way to get "the page I'm reading" into that context. That's what this does: read page → ask DSH → show the answer. Nothing else.
+It is not about guessing what is inside a system. It is about giving the agent the same view you have: the same rows, the same column that does not add up, the same button state. When both sides work from one page, it is easy to check each other. For systems with no API and no budget to add one, that is often the fastest way to get an agent involved at all.
+
+The tool is read-only, so it fits "read the page and tell me what to do next" rather than running a workflow on its own.
 
 ## How it works
 
@@ -97,17 +99,19 @@ Deploy dsh-page-qa on this machine (both halves: browser extension + Host-side b
 
 ## Comparison
 
-| | dsh-page-qa | Copy-paste | General AI sidebar |
+| | dsh-page-qa | Copy-paste to AI | General AI sidebar |
 |---|---|---|---|
-| Where the page comes from | current tab or all tabs, auto or manual | whatever you select | paste or upload |
-| Where it goes | your DSH session + knowledge base, over a local bridge | wherever you paste | depends on the service |
+| What the agent sees | current tab or all tabs, text and screenshots, same as on your screen | whatever you copied | depends on how the service reads the page |
+| Changing the old system | no API needed; if a browser can open it, it works | no, but a human has to copy | often needs per-site adaptation |
+| Can modify the page | no, execution stays with you | no | depends on the tool |
 | Extra API key | no, reuses your DSH session | no | usually yes |
-| Can modify the page | no | no | depends on the tool |
-| Works offline | yes, with the local bridge | n/a | usually no |
+| Where context goes | your DSH session and knowledge base, follow-ups keep it | re-paste every time | depends on the service |
 
-## Privacy
+## Scope and boundaries
 
-Capture is strictly read-only; nothing is written back to the page. Pages go browser → local bridge → your DSH session, with no third-party service in between. You can clear collected pages on panel close, browser start, or after a page-count threshold. Runtime certificates, logs and captured context are git-excluded.
+Capture is strictly read-only; nothing is written back to the page and no form is submitted. Text and screenshots go browser → local bridge → your DSH session and knowledge base. You can clear collected pages on panel close, browser start, or after a page-count threshold. Runtime certificates, logs and captured context are git-excluded.
+
+It does not click, fill or submit anything for you, and it does not convert video or Office files. For an end-to-end workflow, follow the guidance it gives and do the actions yourself.
 
 ## Contributing / Roadmap
 
