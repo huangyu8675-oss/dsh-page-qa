@@ -6,19 +6,17 @@
 ![Chrome MV3](https://img.shields.io/badge/Chrome-MV3-blue.svg?style=for-the-badge)
 ![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg?style=for-the-badge)
 
-> Ever read a long article, doc, or paper and wished you could just **ask your AI about it** — without copying paragraphs or uploading screenshots? `dsh-page-qa` reads the current page **read-only** in a browser side panel and feeds it into your own [DSH](https://github.com/deepseek-ai/DeepSeek-V3) session and knowledge base, so you can ask questions right there and get answers back in the same panel.
+> Reading a long article or paper and then asking your AI about it usually means copying paragraphs back and forth. `dsh-page-qa` does that from a Chrome side panel: it reads the page **read-only**, sends it through a local bridge into your own DSH session and knowledge base, and shows the answer in the same panel.
 
-- **Zero copy-paste** — the page you're viewing *is* the context. Capture current tab or all tabs, automatically or on demand.
-- **Private by design** — read-only capture, a local bridge you control, no third-party cloud, configurable auto-clear (on panel close / browser start / after N pages).
-- **No API key** — reuses your existing DSH session and knowledge base; works fully offline against a local bridge.
+It works with the DSH session you already have — no extra API key, no third-party service in the middle. You can pick the current tab, all tabs, or just the page index, and set collected pages to clear when the panel closes, when the browser starts, or after a page limit.
 
-![dsh-page-qa architecture and effect sketch](docs/effect.png)
+![dsh-page-qa side panel demo](docs/demo.gif)
 
-> The image above is an **architecture / effect sketch**. A real screencast GIF is on the roadmap (see [Contributing](#contributing--roadmap)).
+> The page and side panel in this clip are real screenshots; the browser toolbar and cursor are drawn for the demo, and the online status and sample answer come from a local test bridge. For the architecture diagram, see [docs/effect.svg](docs/effect.svg).
 
 ## Why this exists
 
-General-purpose AI browser sidebars send your page to *someone else's* cloud, need an API key, and forget context between sessions. Manual copy-paste is slow and error-prone. If you already run DSH — with your own sessions, memory, and knowledge base — the missing piece was a clean way to get "what I'm looking at" into that context. That's all this does: **read page → ask DSH → show answer**. One feature, done narrowly.
+Most AI browser sidebars upload your page to their own service and ask for an API key. If you already keep your sessions and knowledge base in DSH, all you need is a small way to get "the page I'm reading" into that context. That's what this does: read page → ask DSH → show the answer. Nothing else.
 
 ## How it works
 
@@ -97,30 +95,33 @@ Deploy dsh-page-qa on this machine (both halves: browser extension + Host-side b
 
 ## Comparison
 
-| | dsh-page-qa | Manual copy-paste | Generic AI sidebar |
+| | dsh-page-qa | Copy-paste | General AI sidebar |
 |---|---|---|---|
-| Context source | current page, auto/manual capture | manual selection | paste / upload |
-| Where data goes | **your** DSH session + knowledge base, via local bridge | wherever you paste | third-party cloud |
-| API key needed | no (reuses DSH session) | no | usually yes |
-| Privacy control | read-only, auto-clear, no third party | up to you | data leaves your machine |
-| Offline-capable | yes, against local bridge | n/a | no |
+| Where the page comes from | current tab or all tabs, auto or manual | whatever you select | paste or upload |
+| Where it goes | your DSH session + knowledge base, over a local bridge | wherever you paste | depends on the service |
+| Extra API key | no, reuses your DSH session | no | usually yes |
+| Can modify the page | no | no | depends on the tool |
+| Works offline | yes, with the local bridge | n/a | usually no |
 
 ## Privacy
 
-Nothing is written back to the page — capture is strictly **read-only**. Data flows browser → local bridge → your DSH session; no third-party service is involved. Auto-clear can wipe collected pages on panel close, browser start, or after a page-count threshold. Runtime certs, logs, and captured context are git-excluded.
+Capture is strictly read-only; nothing is written back to the page. Pages go browser → local bridge → your DSH session, with no third-party service in between. You can clear collected pages on panel close, browser start, or after a page-count threshold. Runtime certificates, logs and captured context are git-excluded.
 
 ## Contributing / Roadmap
 
-Issues and PRs are welcome — especially:
+Issues and PRs are welcome. Small things on the list for a later release (the current 0.4.15 is unchanged):
 
-- [ ] A real screencast GIF/MP4 for the README (the current image is a sketch).
-- [ ] One-command install script for the Host bridge.
-- [ ] Firefox MV3 / Edge support.
-- [ ] Docs for using your own DSH knowledge base as answer context.
+- [x] A demo GIF for the README (added; a real desktop screencast is still welcome)
+- [ ] One-command install script for the Host bridge
+- [ ] Auto-name sessions, copy session ID, and restore the last session
+- [ ] Strip tokens and signatures from URLs before sending them to the bridge
+- [ ] Firefox MV3 / Edge support
+
+See [NEXT-RELEASE-IDEAS.md](NEXT-RELEASE-IDEAS.md) for the full list and why we're leaving the heavier features out.
 
 ## AI Toolbox
 
-This project is featured in the **AI Toolbox** channel of [全球 AI 智讯 (ai520.net)](https://ai520.net/tools/?utm_source=github&utm_medium=readme&utm_campaign=toolbox_readme) — one website with two channels: **NEWS** (curated AI dispatch) and **TOOLBOX** (self-built and hand-picked DSH tools). Browse the full [AI Toolbox](https://ai520.net/tools/?utm_source=github&utm_medium=readme&utm_campaign=toolbox_readme) for more tools and install guides.
+There is also a Chinese page for this project in the **AI Toolbox** on [全球 AI 智讯 (ai520.net)](https://ai520.net/tools/dsh-page-qa/?utm_source=github&utm_medium=readme&utm_campaign=toolbox_readme). It carries the same demo GIF, a Chinese introduction, install notes and release history. If you came here from ai520, this README is the place for full setup steps and troubleshooting.
 
 ## License
 
