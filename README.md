@@ -1,4 +1,4 @@
-# dsh-page-qa — Let your AI see the page you see
+# dsh-page-qa — Let your AI see what you see
 
 [English](README.md) | [简体中文](README.zh-CN.md)
 
@@ -8,14 +8,11 @@
 ![Chrome MV3](https://img.shields.io/badge/Chrome-MV3-blue.svg?style=for-the-badge)
 ![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg?style=for-the-badge)
 
-What you see on screen is what your AI sees. `dsh-page-qa` sends the text and screenshots of the page you have open (or every tab) through a local bridge into your own DSH session. The agent gets the same page you are looking at, without you retelling it and without changing the system first.
+Sometimes you are staring at a report, an old admin panel, or a long article, and a question pops up: "why don't these columns add up?" or "which button do I click next?" The AI cannot see your screen, so you copy a chunk, switch windows, paste, copy again, switch back. A couple of rounds later the question is still there and your train of thought is not.
 
-Click the gray D icon in the toolbar and the current page shows up as P1 in the Chrome side panel, connected to your DSH session. It is not limited to one job:
+`dsh-page-qa` is built for that moment. Click the gray D in the toolbar and the page you are on enters the Chrome side panel as `P1`, wired to your own DSH session. Whatever is on your screen is what the agent gets — no retelling, and no API to add first.
 
-- **Analyze what is on the page**: ask where the columns in a report differ, or what a row in an admin list means
-- **Take notes**: keep what you read in a DSH session and ask follow-ups without re-copying everything
-- **Guide the next step**: ask which button to click, what to enter in a field, or which screen to check; the agent answers from the page you are on while you do the clicking
-- **Connect a system**: internal admin panels, legacy ERP, browser-only query pages with no API can still be read by the agent, the same view a person gets
+Once both sides share the same page, things flow: ask about the numbers in a report or a row in an admin list; keep what you read in the session and follow up without re-copying everything; ask which button to click or what to type in a field, and the agent answers from the page you are on while you do the clicking; and internal panels, legacy ERP, browser-only query screens with no API can finally show the AI the same interface you see.
 
 ![dsh-page-qa side panel demo](docs/demo.gif)
 
