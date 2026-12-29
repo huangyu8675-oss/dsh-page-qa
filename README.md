@@ -1,5 +1,7 @@
 # dsh-page-qa — Turn the page you're reading into AI context
 
+[English](README.md) | [简体中文](README.zh-CN.md)
+
 [![Stars](https://img.shields.io/github/stars/huangyu8675-oss/dsh-page-qa.svg?style=for-the-badge)](https://github.com/huangyu8675-oss/dsh-page-qa/stargazers)
 ![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=for-the-badge)
 ![Node](https://img.shields.io/badge/Node-%3E%3D18-green.svg?style=for-the-badge)
