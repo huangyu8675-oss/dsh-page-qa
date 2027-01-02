@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>DSH 页面问答 · 服务端配置</title>
+<title data-i18n="title">DSH 页面问答 · 服务端配置</title>
 <style>
   :root { color-scheme: light dark; }
   * { box-sizing: border-box; }
@@ -11,8 +11,9 @@
          margin: 0; padding: 24px; background: #f6f7f9; color: #1c1e21; }
   body.dark { background: #15181c; color: #e6e8eb; }
   .wrap { max-width: 860px; margin: 0 auto; }
+  .topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; flex-wrap: wrap; }
   h1 { font-size: 20px; margin: 0 0 4px; }
-  .sub { color: #6b7280; margin: 0 0 20px; font-size: 13px; }
+  .sub { color: #6b7280; margin: 0; font-size: 13px; }
   .card { background: #fff; border: 1px solid #e4e7ec; border-radius: 12px; padding: 18px 20px; margin-bottom: 16px; }
   body.dark .card { background: #1e2228; border-color: #2c313a; }
   .card h2 { font-size: 15px; margin: 0 0 12px; display: flex; align-items: center; gap: 8px; }
@@ -37,61 +38,77 @@
   .note { font-size: 12.5px; color: #6b7280; margin: 8px 0 0; }
   .ok1 { color: #2ecc71; font-weight: 600; } .bad1 { color: #e74c3c; font-weight: 600; }
   .hide { display: none; }
+  .lang-switch { display: inline-flex; align-items: center; gap: 8px; font-size: 12.5px; color: #6b7280; }
 </style>
 </head>
 <body>
 <div class="wrap">
-  <h1>DSH 页面问答 · 服务端配置</h1>
-  <p class="sub">pageqa-server · 由插件自带、免 root、免 nginx、免 patch。本页由服务端渲染，可复制给任何人/智能体照做。</p>
+  <div class="topbar">
+    <div>
+      <h1 data-i18n="title">DSH 页面问答 · 服务端配置</h1>
+      <p class="sub" data-i18n="subtitle">pageqa-server · 由插件自带、免 root、免 nginx、免 patch。本页由服务端渲染，可复制给任何人/智能体照做。</p>
+    </div>
+    <label class="lang-switch">
+      <span data-i18n="language">界面语言</span>
+      <span class="seg" id="lang-seg">
+        <button data-lang="auto" class="on" data-i18n="auto">跟随宿主</button>
+        <button data-lang="zh">简体中文</button>
+        <button data-lang="en">English</button>
+      </span>
+    </label>
+  </div>
 
   <div class="card">
-    <h2><span class="dot" id="s-dot"></span> 状态自检</h2>
+    <h2><span class="dot" id="s-dot"></span> <span data-i18n="statusTitle">状态自检</span></h2>
     <div class="kv" id="status"></div>
     <p class="note" id="status-note"></p>
   </div>
 
   <div class="card">
-    <h2>部署模式</h2>
+    <h2 data-i18n="deployTitle">部署模式</h2>
     <div class="row">
       <span class="seg" id="mode-seg">
-        <button data-mode="auto" class="on">自动反代（推荐）</button>
-        <button data-mode="nginx">已有 Nginx</button>
+        <button data-mode="auto" class="on" data-i18n="modeAuto">自动反代（推荐）</button>
+        <button data-mode="nginx" data-i18n="modeNginx">已有 Nginx</button>
       </span>
       <span class="note" id="mode-hint"></span>
     </div>
-    <p class="note" id="mode-auto-note">自动反代：插件激活时自动拉起 pageqa-server，接管 3083（TLS + cookie 改写 + 桥合一）。若 3083 已被 nginx 占用会自动退出，不冲突。</p>
-    <p class="note hide" id="mode-nginx-note">已有 Nginx：关闭本机 pageqa-server 自动拉起（见下方 nginx 配置块），沿用你既有的 nginx 站点配置即可，桥透传 /page-qa/。</p>
+    <p class="note" id="mode-auto-note" data-i18n="modeAutoNote">自动反代：插件激活时自动拉起 pageqa-server，接管 3083（TLS + cookie 改写 + 桥合一）。若 3083 已被 nginx 占用会自动退出，不冲突。</p>
+    <p class="note hide" id="mode-nginx-note" data-i18n="modeNginxNote">已有 Nginx：关闭本机 pageqa-server 自动拉起（见下方 nginx 配置块），沿用你既有的 nginx 站点配置即可，桥透传 /page-qa/。</p>
   </div>
 
   <div class="card">
-    <h2>客户端配对信息（复制到浏览器插件「设置」</h2>
-    <div class="row"><b>DSH 访问链接</b></div>
+    <h2 data-i18n="pairingTitle">客户端配对信息（复制到浏览器插件「设置」</h2>
+    <div class="row"><b data-i18n="dshLink">DSH 访问链接</b></div>
     <div class="row"><a class="link" id="pairing" href="#">—</a></div>
     <div class="row">
-      <button class="primary" id="copy-pairing">复制 DSH 链接</button>
-      <button id="copy-bridge">复制桥地址</button>
+      <button class="primary" id="copy-pairing" data-i18n="copyDsh">复制 DSH 链接</button>
+      <button id="copy-bridge" data-i18n="copyBridge">复制桥地址</button>
     </div>
-    <p class="note">把「DSH 访问链接」填进 Chrome 插件的 ⚙ 设置即可。链接自带 token，365 天内免重填。</p>
+    <p class="note" data-i18n="pairingNote">把「DSH 访问链接」填进 Chrome 插件的 ⚙ 设置即可。链接自带 token，365 天内免重填。</p>
   </div>
 
   <div class="card">
-    <h2>客户端证书（每台浏览器机器装一次）</h2>
+    <h2 data-i18n="certTitle">客户端证书（每台浏览器机器装一次）</h2>
     <div class="row">
-      <a class="link" id="cert-link" href="/pageqa/api/cert" target="_blank">下载自签证书 cert.pem</a>
-      <button id="copy-cert">复制证书 PEM 文本</button>
+      <a class="link" id="cert-link" href="/pageqa/api/cert" target="_blank" data-i18n="certDownload">下载自签证书 cert.pem</a>
+      <button id="copy-cert" data-i18n="copyCert">复制证书 PEM 文本</button>
     </div>
-    <p class="note">iframe 内无法点「继续访问」，所以每台客户端必须装一次证书（操作系统层信任）。分系统命令：</p>
+    <div class="row" style="margin-top:8px">
+      <a class="link" id="ext-link" href="/pageqa/api/extension.zip" download data-i18n="extDownload">下载 Chrome 扩展（中英双语 v0.4.16）</a>
+    </div>
+    <p class="note" data-i18n="certNote">iframe 内无法点「继续访问」，所以每台客户端必须装一次证书（操作系统层信任）。分系统命令：</p>
     <div class="box" id="cert-cmd"></div>
   </div>
 
   <div class="card" id="nginx-card">
-    <h2>已有 Nginx？复制这份配置</h2>
-    <p class="note">把下面整块写入 <code>/etc/nginx/sites-enabled/dsh</code>（或你的站点），<code>nginx -t &amp;&amp; nginx -s reload</code>。它终结 TLS、改写 cookie、并把 <code>/page-qa/</code> 透传给桥（7210）。</p>
+    <h2 data-i18n="nginxTitle">已有 Nginx？复制这份配置</h2>
+    <p class="note" data-i18n="nginxNote">把下面整块写入 <code>/etc/nginx/sites-enabled/dsh</code>（或你的站点），<code>nginx -t &amp;&amp; nginx -s reload</code>。它终结 TLS、改写 cookie、并把 <code>/page-qa/</code> 透传给桥（7210）。</p>
     <div class="box" id="nginx-block"></div>
-    <button id="copy-nginx">复制 Nginx 配置块</button>
+    <button id="copy-nginx" data-i18n="copyNginx">复制 Nginx 配置块</button>
   </div>
 
-  <p class="note">端口暴露收敛：自动反代模式只暴露 3083（DSH + 桥合一）；桥 7210 不再单独对外。跨机使用务必在防火墙按源 IP 限流。</p>
+  <p class="note" data-i18n="portNote">端口暴露收敛：自动反代模式只暴露 3083（DSH + 桥合一）；桥 7210 不再单独对外。跨机使用务必在防火墙按源 IP 限流。</p>
 </div>
 
 <script>
@@ -99,16 +116,108 @@ const $ = (s) => document.querySelector(s);
 const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
 if (prefersDark) document.body.classList.add("dark");
 
+const DICT = {
+  zh: {
+    title: "DSH 页面问答 · 服务端配置",
+    subtitle: "pageqa-server · 由插件自带、免 root、免 nginx、免 patch。本页由服务端渲染，可复制给任何人/智能体照做。",
+    language: "界面语言", auto: "跟随宿主",
+    statusTitle: "状态自检", statusFail: "无法读取状态 API",
+    listenPort: "监听端口", dshUpstream: "DSH 上游", bridgeUpstream: "桥上游", mode: "模式",
+    reachable: "可达", unreachable: "不可达",
+    statusOk: "一切正常，复制上方 DSH 链接到插件即可使用。",
+    statusBad: "上游不可达：请确认 dsh web 在 3084 运行、桥在 7210 运行。",
+    noToken: "(未取到 token)",
+    deployTitle: "部署模式", modeAuto: "自动反代（推荐）", modeNginx: "已有 Nginx",
+    modeAutoNote: "自动反代：插件激活时自动拉起 pageqa-server，接管 3083（TLS + cookie 改写 + 桥合一）。若 3083 已被 nginx 占用会自动退出，不冲突。",
+    modeNginxNote: "已有 Nginx：关闭本机 pageqa-server 自动拉起（见下方 nginx 配置块），沿用你既有的 nginx 站点配置即可，桥透传 /page-qa/。",
+    modeHintNginx: "提示：选定 Nginx 模式后，请停掉本机的 pageqa-server 自动拉起（否则 3083 冲突），并部署上方 nginx 块。",
+    pairingTitle: "客户端配对信息（复制到浏览器插件「设置」", dshLink: "DSH 访问链接",
+    copyDsh: "复制 DSH 链接", copyBridge: "复制桥地址",
+    pairingNote: "把「DSH 访问链接」填进 Chrome 插件的 ⚙ 设置即可。链接自带 token，365 天内免重填。",
+    certTitle: "客户端证书（每台浏览器机器装一次）", certDownload: "下载自签证书 cert.pem",
+    extDownload: "下载 Chrome 扩展（中英双语 v0.4.16）",
+    copyCert: "复制证书 PEM 文本",
+    certNote: "iframe 内无法点「继续访问」，所以每台客户端必须装一次证书（操作系统层信任）。分系统命令：",
+    nginxTitle: "已有 Nginx？复制这份配置",
+    nginxNote: "把下面整块写入 <code>/etc/nginx/sites-enabled/dsh</code>（或你的站点），<code>nginx -t &amp;&amp; nginx -s reload</code>。它终结 TLS、改写 cookie、并把 <code>/page-qa/</code> 透传给桥（7210）。",
+    copyNginx: "复制 Nginx 配置块",
+    portNote: "端口暴露收敛：自动反代模式只暴露 3083（DSH + 桥合一）；桥 7210 不再单独对外。跨机使用务必在防火墙按源 IP 限流。",
+    copiedDsh: "DSH 链接已复制", copiedBridge: "桥地址已复制", copiedCert: "证书 PEM 已复制",
+    copiedNginx: "Nginx 配置块已复制", copyFail: "复制失败，请手动选择"
+  },
+  en: {
+    title: "DSH Page Q&A · Server Settings",
+    subtitle: "pageqa-server is bundled with the plugin — no root, no nginx, no patching. This page is rendered by the server; share it with anyone or any agent.",
+    language: "Interface language", auto: "Follow DSH",
+    statusTitle: "Status check", statusFail: "Cannot read status API",
+    listenPort: "Listening port", dshUpstream: "DSH upstream", bridgeUpstream: "Bridge upstream", mode: "Mode",
+    reachable: "reachable", unreachable: "unreachable",
+    statusOk: "Everything is healthy. Copy the DSH link above into the extension to get started.",
+    statusBad: "Upstream unreachable: make sure DSH web is running on 3084 and the bridge on 7210.",
+    noToken: "(no token received)",
+    deployTitle: "Deployment mode", modeAuto: "Auto reverse proxy (recommended)", modeNginx: "Existing Nginx",
+    modeAutoNote: "Auto reverse proxy: pageqa-server starts with the plugin on port 3083 (TLS + cookie rewrite + bridge in one). If 3083 is already used by nginx, it exits cleanly without conflict.",
+    modeNginxNote: "Existing Nginx: disable the local pageqa-server autostart (see the nginx block below), keep your existing nginx site config, and proxy /page-qa/ to the bridge.",
+    modeHintNginx: "Note: after choosing Nginx mode, stop the local pageqa-server autostart (otherwise port 3083 conflicts) and deploy the nginx block below.",
+    pairingTitle: "Client pairing info (copy into browser extension Settings)",
+    dshLink: "DSH access URL", copyDsh: "Copy DSH URL", copyBridge: "Copy bridge URL",
+    pairingNote: "Paste the DSH access URL into the Chrome extension's ⚙ Settings. The URL carries a token valid for 365 days.",
+    certTitle: "Client certificate (install once per browser machine)",
+    certDownload: "Download self-signed cert.pem",
+    extDownload: "Download Chrome extension (bilingual v0.4.16)",
+    copyCert: "Copy certificate PEM",
+    certNote: "The iframe cannot click \"Proceed\", so each client must trust the certificate at the OS level. Commands by platform:",
+    nginxTitle: "Already using Nginx? Copy this config",
+    nginxNote: "Write the block below to <code>/etc/nginx/sites-enabled/dsh</code> (or your site), then run <code>nginx -t &amp;&amp; nginx -s reload</code>. It terminates TLS, rewrites cookies, and proxies <code>/page-qa/</code> to the bridge (7210).",
+    copyNginx: "Copy Nginx config block",
+    portNote: "Reduced port exposure: auto proxy mode exposes only 3083 (DSH + bridge); bridge 7210 is not exposed separately. Restrict firewall access by source IP for remote use.",
+    copiedDsh: "DSH URL copied", copiedBridge: "Bridge URL copied", copiedCert: "Certificate PEM copied",
+    copiedNginx: "Nginx config copied", copyFail: "Copy failed; please select and copy manually"
+  }
+};
+
+const STORAGE_KEY = "dsh_ui_lang";
+function browserLang() {
+  const langs = navigator.languages || [navigator.language];
+  return /^en/i.test(langs[0] || "") ? "en" : "zh";
+}
+function getPref() {
+  try { const v = localStorage.getItem(STORAGE_KEY); if (v === "zh" || v === "en" || v === "auto") return v; } catch (e) {}
+  return "auto";
+}
+function getLang() { const p = getPref(); return p === "auto" ? browserLang() : p; }
+function setPref(v) {
+  try { localStorage.setItem(STORAGE_KEY, v); } catch (e) {}
+  try { window.dispatchEvent(new StorageEvent("storage", { key: STORAGE_KEY, newValue: v })); } catch (e) {}
+  applyLang();
+}
+let currentMode = "auto";
+let currentInfo = null;
+function tr(key) { return (DICT[getLang()] && DICT[getLang()][key]) || DICT.zh[key] || key; }
+function applyLang() {
+  const lang = getLang();
+  document.documentElement.lang = lang === "en" ? "en" : "zh-CN";
+  document.querySelectorAll("[data-i18n]").forEach(el => {
+    const key = el.dataset.i18n;
+    if (el.tagName === "INPUT") el.placeholder = tr(key);
+    else if (key === "nginxNote") el.innerHTML = tr(key);
+    else el.textContent = tr(key);
+  });
+  document.querySelectorAll("#lang-seg button").forEach(b => b.classList.toggle("on", b.dataset.lang === getPref()));
+  renderStatus(currentInfo);
+  $("#mode-hint").textContent = currentMode === "nginx" ? tr("modeHintNginx") : "";
+}
+
 const NGINX_BLOCK = `server {
     listen 3083 ssl;
     server_name _;
     error_page 497 https://$host:$server_port$request_uri;
     client_max_body_size 50m;
 
-    ssl_certificate     /etc/ssl/dsh-3083/cert.pem;   # 替换为你的证书
+    ssl_certificate     /etc/ssl/dsh-3083/cert.pem;   # replace with your certificate
     ssl_certificate_key /etc/ssl/dsh-3083/key.pem;
 
-    # dsh-ssh 需 loopback Host + Origin
+    # dsh-ssh requires loopback Host + Origin
     location /api/dsh-ssh/ {
         proxy_pass http://127.0.0.1:3084;
         proxy_http_version 1.1;
@@ -121,7 +230,7 @@ const NGINX_BLOCK = `server {
         proxy_buffering off; proxy_cache off;
         proxy_read_timeout 86400s; proxy_send_timeout 86400s;
     }
-    # task-board 拒收 X-Forwarded-For / CF-Connecting-IP
+    # task-board rejects X-Forwarded-For / CF-Connecting-IP
     location /api/task-board/ {
         proxy_pass http://127.0.0.1:3084;
         proxy_http_version 1.1;
@@ -135,7 +244,7 @@ const NGINX_BLOCK = `server {
         proxy_buffering off; proxy_cache off;
         proxy_read_timeout 86400s; proxy_send_timeout 86400s;
     }
-    # 桥：DSH 网页端会请求 /page-qa/（同域，避开混合内容）
+    # Bridge: DSH web requests /page-qa/ (same origin, avoids mixed content)
     location /page-qa/ {
         proxy_pass http://127.0.0.1:7210/;
         proxy_http_version 1.1;
@@ -143,7 +252,7 @@ const NGINX_BLOCK = `server {
         proxy_set_header X-Real-IP $remote_addr;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
     }
-    # DSH 本体；跨站 iframe 需改写会话 cookie
+    # DSH core; rewrite session cookie for cross-site iframe
     location / {
         proxy_pass http://127.0.0.1:3084;
         proxy_cookie_flags ~^dsh-auth- SameSite=None secure;
@@ -159,63 +268,65 @@ const NGINX_BLOCK = `server {
     }
 }`;
 
-const CERT_CMD = `# 把 cert.pem 下载到客户端后：
-# Windows (管理员 PowerShell):
+const CERT_CMD = `# After downloading cert.pem to the client:
+# Windows (admin PowerShell):
 #   Import-Certificate -FilePath cert.pem -CertStoreLocation Cert:\\LocalMachine\\Root
 # macOS:
 #   sudo security add-trusted-cert -d -r trustRoot -k /Library/Keychains/System.keychain cert.pem
 # Linux (Debian/Ubuntu):
 #   sudo cp cert.pem /usr/local/share/ca-certificates/dsh-page-qa.crt
 #   sudo update-ca-certificates
-# 装完重启浏览器生效。`;
+# Restart the browser after installing.`;
 
-function esc(s){ return String(s).replace(/[&<>]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])); }
+function renderStatus(info) {
+  currentInfo = info;
+  if (!info) return;
+  const dot = $("#s-dot");
+  const allOk = info.dshReachable && info.bridgeReachable;
+  dot.className = "dot " + (allOk ? "ok" : "bad");
+  const ok = '<span class="ok1">' + tr("reachable") + '</span>';
+  const bad = '<span class="bad1">' + tr("unreachable") + '</span>';
+  $("#status").innerHTML = [
+    [tr("listenPort"), info.listenPort],
+    [tr("dshUpstream"), info.dshUpstream + " → " + (info.dshReachable ? ok : bad)],
+    [tr("bridgeUpstream"), info.bridgeUpstream + " @ " + info.bridgeSameOrigin + " → " + (info.bridgeReachable ? ok : bad)],
+    [tr("mode"), info.mode],
+  ].map(([k,v]) => `<b>${k}</b><span>${v}</span>`).join("");
+  $("#status-note").textContent = allOk ? tr("statusOk") : tr("statusBad");
+  $("#pairing").textContent = info.dshPairingUrl || tr("noToken");
+  $("#pairing").href = info.dshPairingUrl || "#";
+}
 
 async function load() {
   let info;
   try { info = await (await fetch("/pageqa/api/info")).json(); }
-  catch (e) { $("#status").innerHTML = '<span class="bad1">无法读取状态 API</span>'; return; }
-
-  const dot = $("#s-dot");
-  const allOk = info.dshReachable && info.bridgeReachable;
-  dot.className = "dot " + (allOk ? "ok" : "bad");
-  $("#status").innerHTML = [
-    ["监听端口", info.listenPort],
-    ["DSH 上游", info.dshUpstream + " → " + (info.dshReachable ? '<span class="ok1">可达</span>' : '<span class="bad1">不可达</span>')],
-    ["桥上游", info.bridgeUpstream + " @ " + info.bridgeSameOrigin + " → " + (info.bridgeReachable ? '<span class="ok1">可达</span>' : '<span class="bad1">不可达</span>')],
-    ["模式", info.mode],
-  ].map(([k,v]) => `<b>${k}</b><span>${v}</span>`).join("");
-  $("#status-note").textContent = allOk
-    ? "一切正常，复制上方 DSH 链接到插件即可使用。"
-    : "上游不可达：请确认 dsh web 在 3084 运行、桥在 7210 运行。";
-
-  $("#pairing").textContent = info.dshPairingUrl || "(未取到 token)";
-  $("#pairing").href = info.dshPairingUrl || "#";
+  catch (e) { $("#status").innerHTML = '<span class="bad1">' + tr("statusFail") + '</span>'; return; }
   $("#cert-link").href = "/pageqa/api/cert";
   $("#cert-cmd").textContent = CERT_CMD;
   $("#nginx-block").textContent = NGINX_BLOCK;
-
-  // 模式显示（自动反代为当前唯一自动路径；nginx 为说明性）
-  const seg = $("#mode-seg");
-  seg.querySelectorAll("button").forEach((b) => b.addEventListener("click", () => {
-    seg.querySelectorAll("button").forEach((x) => x.classList.remove("on"));
-    b.classList.add("on");
-    const m = b.dataset.mode;
-    $("#mode-auto-note").classList.toggle("hide", m !== "auto");
-    $("#mode-nginx-note").classList.toggle("hide", m !== "nginx");
-    $("#mode-hint").textContent = m === "nginx"
-      ? "提示：选定 Nginx 模式后，请停掉本机的 pageqa-server 自动拉起（否则 3083 冲突），并部署上方 nginx 块。"
-      : "";
-  }));
+  renderStatus(info);
 }
 
-$("#copy-pairing").onclick = () => copyText($("#pairing").textContent, "DSH 链接已复制");
-$("#copy-bridge").onclick = () => copyText(location.origin + (location.origin.endsWith("/") ? "page-qa" : "/page-qa"), "桥地址已复制");
-$("#copy-cert").onclick = () => fetch("/pageqa/api/cert").then(r=>r.text()).then(t=>copyText(t, "证书 PEM 已复制"));
-$("#copy-nginx").onclick = () => copyText(NGINX_BLOCK, "Nginx 配置块已复制");
+$("#lang-seg").querySelectorAll("button").forEach(b => b.addEventListener("click", () => setPref(b.dataset.lang)));
+window.addEventListener("storage", (e) => { if (e.key === STORAGE_KEY || e.key === null) applyLang(); });
+
+const seg = $("#mode-seg");
+seg.querySelectorAll("button").forEach((b) => b.addEventListener("click", () => {
+  seg.querySelectorAll("button").forEach((x) => x.classList.remove("on"));
+  b.classList.add("on");
+  currentMode = b.dataset.mode;
+  $("#mode-auto-note").classList.toggle("hide", currentMode !== "auto");
+  $("#mode-nginx-note").classList.toggle("hide", currentMode !== "nginx");
+  $("#mode-hint").textContent = currentMode === "nginx" ? tr("modeHintNginx") : "";
+}));
+
+$("#copy-pairing").onclick = () => copyText($("#pairing").textContent, tr("copiedDsh"));
+$("#copy-bridge").onclick = () => copyText(location.origin + (location.origin.endsWith("/") ? "page-qa" : "/page-qa"), tr("copiedBridge"));
+$("#copy-cert").onclick = () => fetch("/pageqa/api/cert").then(r=>r.text()).then(t=>copyText(t, tr("copiedCert")));
+$("#copy-nginx").onclick = () => copyText(NGINX_BLOCK, tr("copiedNginx"));
 
 function copyText(t, msg){
-  navigator.clipboard.writeText(t).then(()=>toast(msg), ()=>toast("复制失败，请手动选择"));
+  navigator.clipboard.writeText(t).then(()=>toast(msg), ()=>toast(tr("copyFail")));
 }
 function toast(m){
   const n = document.createElement("div");
@@ -223,6 +334,7 @@ function toast(m){
   document.body.appendChild(n); setTimeout(()=>n.remove(), 1800);
 }
 
+applyLang();
 load();
 </script>
 </body>

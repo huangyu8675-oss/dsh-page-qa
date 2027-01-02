@@ -1,0 +1,470 @@
+// DSH 页面问答 · Chrome 扩展双语字典
+// 与宿主侧 lib/i18n.js 共享偏好键 dsh_ui_lang（auto | zh | en）
+"use strict";
+
+const LANG_KEY = "dsh_ui_lang";
+const LOCALE_EVENT = "dsh-page-qa:locale-change";
+
+const DICT = {
+  zh: {
+    "title": "DSH 页面问答 · 对话侧边栏",
+    "header.auto": "自动",
+    "header.autoTitle": "自动采集开关",
+    "header.modeTitle": "采集范围（与壳程序一致）",
+    "header.current": "当前页",
+    "header.all": "全部页",
+    "header.captureBtn": "采集",
+    "header.captureTitle": "手动采集（按上方采集范围执行）",
+    "header.shotTitle": "截图当前页并加入上下文（覆盖读不到正文的页面）",
+    "header.settingTitle": "服务器设置",
+    "settings.version": "当前版本",
+    "settings.bridgeTarget": "桥目标",
+    "settings.bridgeTargetTitle": "切换桥目标：服务器 / Win 本地 Desktop / 自定义",
+    "settings.addProfile": "+ 存为预设",
+    "settings.addProfileTitle": "把下面填写的地址保存为自定义目标（同地址不会重复）",
+    "settings.delProfile": "✕ 删除",
+    "settings.delProfileTitle": "删除当前选中的自定义目标（内置目标不可删）",
+    "settings.host": "服务器地址",
+    "settings.hostPlaceholder": "127.0.0.1 或你的服务器地址",
+    "settings.port": "桥端口",
+    "settings.dshUrl": "DSH 链接",
+    "settings.dshUrlPlaceholder": "https://<你的服务器>:3083/?token=…",
+    "settings.clearMode": "自动清空",
+    "settings.clearModeTitle": "上下文数据自动清空方式",
+    "settings.clearOff": "关闭（仅手动清空）",
+    "settings.clearPanelClose": "每次关闭侧边栏时清空",
+    "settings.clearBrowserStart": "浏览器下次启动时清空",
+    "settings.clearCount": "超过页面数上限时清空",
+    "settings.clearLimit": "页面上限",
+    "settings.save": "保存",
+    "settings.test": "测试连接",
+    "settings.openDsh": "新标签打开 DSH",
+    "settings.openDshTitle": "在新标签打开 DSH（用于信任自签证书）",
+    "settings.language": "界面语言",
+    "settings.language.auto": "跟随宿主",
+    "settings.language.zh": "简体中文",
+    "settings.language.en": "English",
+    "popup.language": "语言 / Language",
+    "settings.language.hint": "扩展侧边栏、DSH 宿主与网页设置共享同一语言偏好。",
+    "left.currentTab": "（当前标签页）",
+    "left.noActiveTab": "（无活动标签）",
+    "left.noTitle": "(无标题)",
+    "left.metaChars": "正文约 {n} 字",
+    "left.metaUnreadable": "无法读取正文（非 http 页）",
+    "left.metaNonHttp": "非 http(s) 页面",
+    "left.pageContext": "页面上下文",
+    "left.clearAll": "清空",
+    "left.clearAllTitle": "清空全部上下文（编号重新从 P1 开始）",
+    "left.refreshTitle": "刷新列表",
+    "left.empty": "（暂无页面记录，点「采集」开始）",
+    "left.copyCode": "复制编号",
+    "left.delPage": "删除 {code}（编号将重排）",
+    "left.shots": "查看 {n} 张截图",
+    "left.shotTag": "📷{n}",
+    "left.chars": "{n} 字",
+    "left.truncated": " · 已截断",
+    "left.withShot": " · 含截图",
+    "left.copied": "已复制 {code} 引用",
+    "left.confirmDel": "删除 {code}「{title}」？删除后编号会重排，DSH 对话中对该编号的引用不再对应。",
+    "left.resizerTitle": "拖动横向调整宽度",
+    "left.ctx": "上下文：{cur} · {title}",
+    "left.ctxCode": "上下文：{cur}",
+    "left.ctxNone": "上下文：—",
+    "left.pageCount": "· {n} 页 · {session}",
+    "cap.allStart": "正在遍历全部标签…",
+    "cap.allDone": "完成：已加载 {n} 个新页面",
+    "cap.failed": "失败：{error}",
+    "cap.recorded": "已记录 {code} · {host}",
+    "cap.failedDetail": "采集失败：{error}",
+    "cap.shotAdded": "截图已加入 {code}（第 {seq} 张）",
+    "cap.shotFailed": "截图失败：{error}",
+    "cap.oneDeleted": "已删除 {code}，编号已重排",
+    "cap.oneFailed": "删除失败：{error}",
+    "cap.allCleared": "上下文已清空，编号将从 P1 重新开始",
+    "cap.clearFailed": "清空失败：{error}",
+    "qa.relayOld": "● 转发器未上线：桥包版本旧（/meta 404），请重装新版 pageqa 便携包并重启 Desktop",
+    "qa.relayOnline": "● 转发器在线（Desktop 已就绪，可提问）",
+    "qa.relayOffline": "● 转发器未上线：请重装新版 pageqa 便携包并重启 Desktop",
+    "qa.heartbeat": " · 心跳 {age}s 前",
+    "qa.diagHeartbeat": " · 心跳 {age} 前",
+    "qa.selectSession": "选择会话",
+    "qa.workspace": "工作区",
+    "qa.preset": "预设",
+    "qa.model": "模型",
+    "qa.none": "（无）",
+    "qa.cmd.new-session": "新建会话",
+    "qa.cmd.open-session": "切换会话",
+    "qa.cmd.set-workspace": "切换工作区",
+    "qa.cmd.select-model": "切换模型",
+    "qa.cmd.set-preset": "切换预设",
+    "qa.cmd.failed": "{label}下发失败：{error}",
+    "qa.cmd.success": "{label}成功{target}",
+    "qa.cmd.target": "：{target}",
+    "qa.cmdDefault": "命令",
+    "qa.error": "错误：{error}",
+    "qa.emptyReply": "（空回答）",
+    "qa.enterQuestion": "先输入问题",
+    "qa.attach.current": "当前页",
+    "qa.attach.all": "全部页",
+    "qa.attach.none": "仅索引",
+    "qa.sent": "已转发到 DSH Desktop（{attach} · {n} 个页面），等待回答…",
+    "qa.enqueueFailed": "入队失败：{error}",
+    "qa.pages": "页面 {n}",
+    "qa.pagesUnknown": "页面 ?",
+    "qa.pagesTitle": "桥上已缓存 {n} 个网页（超过 30 页自动淘汰最旧）",
+    "qa.diagLoading": "拉取诊断日志中…",
+    "qa.diagFailed": "拉取失败：{error}",
+    "qa.bridgeUnreachable": "桥不可达",
+    "qa.relay": "转发器",
+    "qa.online": "在线",
+    "qa.offline": "未上线",
+    "qa.noHeartbeat": "无",
+    "qa.bridgeQueue": "桥：local={local} port={port} · 队列 待处理={pending} 处理中={processing} 完成={done} 错误={error}",
+    "qa.meta": "meta：会话={sessions} 当前={current}",
+    "qa.relayVer": "转发器版本={ver} · 工作区={workspaces} 模型={models} 预设={presets}",
+    "qa.oldRelayVer": "（旧包）",
+    "qa.cap.ctx": "ctx 服务",
+    "qa.cap.api": "api 方法",
+    "qa.cap.sessions": "sessions 方法",
+    "qa.cap.preset": "preset 方法",
+    "qa.cap.ctxSessions": "ctx.sessions",
+    "qa.cap.modelDir": "modelDir 方法",
+    "qa.cap.workspaces": "workspaces",
+    "qa.logHeader": "── 链路日志（最近 {n} 条）──",
+    "dsh.noUrl": "未配置 DSH 链接（⚙ 设置里填带 token 的链接）<br><button id='dshHintBtn' class='pri' style='margin-top:8px'>打开设置</button>",
+    "dsh.loading": "DSH 加载中…<br><button id='dshHintBtn' class='pri' style='margin-top:8px'>在新标签打开 DSH</button>",
+    "dsh.paused": "已在新标签打开网页版 DSH，侧边栏会话已暂停。<br><button id='dshHintBtn' class='pri' style='margin-top:8px'>恢复侧栏会话</button>",
+    "dsh.openTab": "在新标签打开 DSH",
+    "dsh.resume": "恢复侧栏会话",
+    "dsh.openSettings": "打开设置",
+    "dsh.localHint": "本地 DSH 是桌面应用，请在 DSH 桌面侧栏的「浏览器」面板里提问",
+    "dsh.fullTitle": "在新标签打开网页版 DSH（全屏）",
+    "dsh.full": "全屏 ↗",
+    "dsh.foldTitle": "收起/展开页面上下文",
+    "dsh.iframeTitle": "DSH 会话",
+    "set.current": "当前：{name}",
+    "set.customProfile": "自定义目标",
+    "set.needHost": "请先填写服务器地址再存为预设",
+    "set.saveProfileFailed": "保存预设失败",
+    "set.dupProfile": "该地址已存在，已切到现有目标：{name}",
+    "set.addedProfile": "已保存并切换到：{name}",
+    "set.delFailed": "删除失败（内置目标不可删）",
+    "set.deleted": "已删除目标{extra}",
+    "set.deletedBack": "，已切回本地",
+    "set.switchProfileFailed": "切换桥目标失败：{error}",
+    "set.switched": "已切换到：{name}",
+    "set.unknown": "未知",
+    "set.autoOn": "自动采集已开启",
+    "set.autoOff": "自动采集已关闭",
+    "set.modeToast": "采集范围：{mode}",
+    "set.invalidUrl": "DSH 链接需以 http(s):// 开头",
+    "set.saved": "已保存",
+    "set.localConnected": "本地 DSH 已连接（桥）",
+    "set.localNotReady": "本地桥未就绪",
+    "set.tokenValid": "token 有效",
+    "set.loggedIn": "已登录",
+    "set.tokenInvalid": "token 无效",
+    "set.unreachable": "不可达",
+    "set.certWarning": "（浏览器未信任自签证书，需装证书）",
+    "set.certDownload": "下载服务器实际 TLS 证书",
+    "set.testLine": "桥：{bridge} · DSH：{dsh}",
+    "set.ok": "OK",
+    "set.fail": "失败",
+    "set.confirmClear": "确定清空全部页面上下文？编号将重新从 P1 开始，DSH 对话里已引用旧编号的内容不再对应。",
+    "set.attachToast": "附带范围已设为：{mode}",
+    "set.attachCurrent": "当前页正文",
+    "set.attachAll": "全部页正文",
+    "set.attachNone": "仅索引",
+    "set.confirmClearCtx": "清空已采集的网页上下文？桥上的 P1..Pn 全部删除，下次提问不再附带这些页面。",
+    "set.clearedCtx": "已清空页面上下文",
+    "set.clearCtxFailed": "清空失败：{error}",
+    "set.langChanged": "界面语言已切换",
+    "set.qaAttachTitle": "随问题附带的页面范围",
+    "set.qaSessionTitle": "会话",
+    "set.qaWorkspaceTitle": "工作区",
+    "set.qaPresetTitle": "预设",
+    "set.qaModelTitle": "模型",
+    "set.qaNewTitle": "新建会话",
+    "set.qaClearCtxTitle": "清空已采集的网页上下文缓存",
+    "set.qaDiagTitle": "拉取转发链路日志，排查问题卡在哪一环",
+    "set.qaEmpty": "本地 DSH Desktop 问答<br />下方输入问题，转发到 DSH 桌面会话<br />你浏览过的网页会随问题一起带上（P1..Pn）<br />回答会镜像回这里",
+    "set.qaPlaceholder": "输入问题，转发到 DSH Desktop…",
+    "set.qaSend": "发送",
+    "set.qaDiag": "诊断",
+    "popup.side": "打开侧边栏",
+    "popup.page": "打开 DSH 页面",
+    "popup.tip": "对话侧边栏：采集当前页 + DSH 会话",
+    "settings.name": "DSH 页面问答 · 对话侧边栏",
+    "settings.desc": "只读采集当前网页送入你自己的 DSH 会话与知识库提问；支持 Web 侧栏与本地 Desktop 双模式，经本地桥转发，无需 API Key。设置中可切换中英文界面。"
+  },
+  en: {
+    "title": "DSH Page QA · Conversation Side Panel",
+    "header.auto": "Auto",
+    "header.autoTitle": "Automatic capture switch",
+    "header.modeTitle": "Capture scope (same as the host)",
+    "header.current": "Current page",
+    "header.all": "All pages",
+    "header.captureBtn": "Capture",
+    "header.captureTitle": "Capture manually using the scope above",
+    "header.shotTitle": "Capture a screenshot of the current page and add it to context (for pages without readable text)",
+    "header.settingTitle": "Server settings",
+    "settings.version": "Version",
+    "settings.bridgeTarget": "Bridge target",
+    "settings.bridgeTargetTitle": "Switch bridge target: Server / local Windows Desktop / Custom",
+    "settings.addProfile": "+ Save as preset",
+    "settings.addProfileTitle": "Save the address below as a custom target (duplicates are ignored)",
+    "settings.delProfile": "✕ Delete",
+    "settings.delProfileTitle": "Delete the selected custom target (built-in targets cannot be deleted)",
+    "settings.host": "Server address",
+    "settings.hostPlaceholder": "127.0.0.1 or your server address",
+    "settings.port": "Bridge port",
+    "settings.dshUrl": "DSH URL",
+    "settings.dshUrlPlaceholder": "https://<your-server>:3083/?token=…",
+    "settings.clearMode": "Auto clear",
+    "settings.clearModeTitle": "How to clear captured context automatically",
+    "settings.clearOff": "Off (manual clear only)",
+    "settings.clearPanelClose": "Clear when the side panel closes",
+    "settings.clearBrowserStart": "Clear the next time the browser starts",
+    "settings.clearCount": "Clear when the page limit is exceeded",
+    "settings.clearLimit": "Page limit",
+    "settings.save": "Save",
+    "settings.test": "Test connection",
+    "settings.openDsh": "Open DSH in new tab",
+    "settings.openDshTitle": "Open DSH in a new tab (to trust a self-signed certificate)",
+    "settings.language": "Interface language",
+    "settings.language.auto": "Follow DSH",
+    "settings.language.zh": "简体中文",
+    "settings.language.en": "English",
+    "popup.language": "Language / 语言",
+    "settings.language.hint": "The side panel, DSH host and web settings share the same language preference.",
+    "left.currentTab": "(current tab)",
+    "left.noActiveTab": "(no active tab)",
+    "left.noTitle": "(untitled)",
+    "left.metaChars": "About {n} characters of text",
+    "left.metaUnreadable": "Text unavailable (non-http page)",
+    "left.metaNonHttp": "Non-http(s) page",
+    "left.pageContext": "Page context",
+    "left.clearAll": "Clear",
+    "left.clearAllTitle": "Clear all context (page numbering restarts at P1)",
+    "left.refreshTitle": "Refresh list",
+    "left.empty": "(No pages yet — click Capture to start)",
+    "left.copyCode": "Copy reference code",
+    "left.delPage": "Delete {code} (numbers will be renumbered)",
+    "left.shots": "View {n} screenshot(s)",
+    "left.shotTag": "📷{n}",
+    "left.chars": "{n} chars",
+    "left.truncated": " · truncated",
+    "left.withShot": " · has screenshot",
+    "left.copied": "Copied reference {code}",
+    "left.confirmDel": "Delete {code} \"{title}\"? Numbers will be renumbered and references to this code in DSH conversations will no longer match.",
+    "left.resizerTitle": "Drag horizontally to resize",
+    "left.ctx": "Context: {cur} · {title}",
+    "left.ctxCode": "Context: {cur}",
+    "left.ctxNone": "Context: —",
+    "left.pageCount": "· {n} page(s) · {session}",
+    "cap.allStart": "Scanning all tabs…",
+    "cap.allDone": "Done: {n} new page(s) loaded",
+    "cap.failed": "Failed: {error}",
+    "cap.recorded": "Captured {code} · {host}",
+    "cap.failedDetail": "Capture failed: {error}",
+    "cap.shotAdded": "Screenshot added to {code} (#{seq})",
+    "cap.shotFailed": "Screenshot failed: {error}",
+    "cap.oneDeleted": "Deleted {code}; numbers renumbered",
+    "cap.oneFailed": "Delete failed: {error}",
+    "cap.allCleared": "Context cleared; numbering restarts at P1",
+    "cap.clearFailed": "Clear failed: {error}",
+    "qa.relayOld": "● Relay offline: old bridge package (/meta 404). Reinstall the latest pageqa portable package and restart Desktop",
+    "qa.relayOnline": "● Relay online (Desktop is ready for questions)",
+    "qa.relayOffline": "● Relay offline: reinstall the latest pageqa portable package and restart Desktop",
+    "qa.heartbeat": " · heartbeat {age}s ago",
+    "qa.diagHeartbeat": " · heartbeat {age} ago",
+    "qa.selectSession": "Select session",
+    "qa.workspace": "Workspace",
+    "qa.preset": "Preset",
+    "qa.model": "Model",
+    "qa.none": "(none)",
+    "qa.cmd.new-session": "New session",
+    "qa.cmd.open-session": "Switch session",
+    "qa.cmd.set-workspace": "Switch workspace",
+    "qa.cmd.select-model": "Switch model",
+    "qa.cmd.set-preset": "Switch preset",
+    "qa.cmd.failed": "{label} failed: {error}",
+    "qa.cmd.success": "{label} succeeded{target}",
+    "qa.cmd.target": ": {target}",
+    "qa.cmdDefault": "Command",
+    "qa.error": "Error: {error}",
+    "qa.emptyReply": "(empty reply)",
+    "qa.enterQuestion": "Enter a question first",
+    "qa.attach.current": "Current page",
+    "qa.attach.all": "All pages",
+    "qa.attach.none": "Index only",
+    "qa.sent": "Forwarded to DSH Desktop ({attach} · {n} page(s)), waiting for a reply…",
+    "qa.enqueueFailed": "Enqueue failed: {error}",
+    "qa.pages": "Pages {n}",
+    "qa.pagesUnknown": "Pages ?",
+    "qa.pagesTitle": "{n} page(s) cached on the bridge (oldest evicted past 30)",
+    "qa.diagLoading": "Fetching diagnostics…",
+    "qa.diagFailed": "Fetch failed: {error}",
+    "qa.bridgeUnreachable": "Bridge unreachable",
+    "qa.relay": "Relay",
+    "qa.online": "online",
+    "qa.offline": "offline",
+    "qa.noHeartbeat": "none",
+    "qa.bridgeQueue": "Bridge: local={local} port={port} · queue pending={pending} processing={processing} done={done} error={error}",
+    "qa.meta": "meta: sessions={sessions} current={current}",
+    "qa.relayVer": "Relay version={ver} · workspaces={workspaces} models={models} presets={presets}",
+    "qa.oldRelayVer": "(old package)",
+    "qa.cap.ctx": "ctx services",
+    "qa.cap.api": "api methods",
+    "qa.cap.sessions": "sessions methods",
+    "qa.cap.preset": "preset methods",
+    "qa.cap.ctxSessions": "ctx.sessions",
+    "qa.cap.modelDir": "modelDir methods",
+    "qa.cap.workspaces": "workspaces",
+    "qa.logHeader": "── Chain log (last {n}) ──",
+    "dsh.noUrl": "DSH URL not configured (enter a tokenized link in ⚙ Settings)<br><button id='dshHintBtn' class='pri' style='margin-top:8px'>Open settings</button>",
+    "dsh.loading": "Loading DSH…<br><button id='dshHintBtn' class='pri' style='margin-top:8px'>Open DSH in new tab</button>",
+    "dsh.paused": "Web DSH opened in a new tab; the side panel session is paused.<br><button id='dshHintBtn' class='pri' style='margin-top:8px'>Resume side panel session</button>",
+    "dsh.openTab": "Open DSH in new tab",
+    "dsh.resume": "Resume side panel session",
+    "dsh.openSettings": "Open settings",
+    "dsh.localHint": "Local DSH is a desktop app. Ask questions in the Browser panel of the DSH Desktop sidebar",
+    "dsh.fullTitle": "Open web DSH in a new tab (full screen)",
+    "dsh.full": "Full ↗",
+    "dsh.foldTitle": "Collapse / expand page context",
+    "dsh.iframeTitle": "DSH conversation",
+    "set.current": "Current: {name}",
+    "set.customProfile": "Custom target",
+    "set.needHost": "Enter a server address before saving a preset",
+    "set.saveProfileFailed": "Failed to save preset",
+    "set.dupProfile": "This address already exists; switched to: {name}",
+    "set.addedProfile": "Saved and switched to: {name}",
+    "set.delFailed": "Delete failed (built-in targets cannot be deleted)",
+    "set.deleted": "Deleted target{extra}",
+    "set.deletedBack": "; switched back to local",
+    "set.switchProfileFailed": "Failed to switch bridge target: {error}",
+    "set.switched": "Switched to: {name}",
+    "set.unknown": "unknown",
+    "set.autoOn": "Automatic capture enabled",
+    "set.autoOff": "Automatic capture disabled",
+    "set.modeToast": "Capture scope: {mode}",
+    "set.invalidUrl": "DSH URL must start with http(s)://",
+    "set.saved": "Saved",
+    "set.localConnected": "Local DSH connected (bridge)",
+    "set.localNotReady": "Local bridge not ready",
+    "set.tokenValid": "token valid",
+    "set.loggedIn": "signed in",
+    "set.tokenInvalid": "token invalid",
+    "set.unreachable": "unreachable",
+    "set.certWarning": " (self-signed certificate not trusted by the browser; install it)",
+    "set.certDownload": "Download actual server TLS certificate",
+    "set.testLine": "Bridge: {bridge} · DSH: {dsh}",
+    "set.ok": "OK",
+    "set.fail": "FAILED",
+    "set.confirmClear": "Clear all page context? Numbering restarts at P1 and references to old numbers in DSH conversations will no longer match.",
+    "set.attachToast": "Attach scope set to: {mode}",
+    "set.attachCurrent": "current page text",
+    "set.attachAll": "all page text",
+    "set.attachNone": "index only",
+    "set.confirmClearCtx": "Clear captured page context? All P1..Pn entries on the bridge are deleted and will no longer be attached to questions.",
+    "set.clearedCtx": "Page context cleared",
+    "set.clearCtxFailed": "Clear failed: {error}",
+    "set.langChanged": "Interface language updated",
+    "set.qaAttachTitle": "Page scope attached to questions",
+    "set.qaSessionTitle": "Session",
+    "set.qaWorkspaceTitle": "Workspace",
+    "set.qaPresetTitle": "Preset",
+    "set.qaModelTitle": "Model",
+    "set.qaNewTitle": "New session",
+    "set.qaClearCtxTitle": "Clear captured page context cache",
+    "set.qaDiagTitle": "Fetch relay diagnostics to locate failures",
+    "set.qaEmpty": "Local DSH Desktop Q&amp;A<br />Type a question below to forward it to the DSH Desktop session<br />Captured pages are attached (P1..Pn)<br />Replies are mirrored here",
+    "set.qaPlaceholder": "Type a question to forward to DSH Desktop…",
+    "set.qaSend": "Send",
+    "set.qaDiag": "Diagnostics",
+    "popup.side": "Open side panel",
+    "popup.page": "Open DSH page",
+    "popup.tip": "Conversation side panel: capture current page + DSH session",
+    "settings.name": "DSH Page QA · Conversation Side Panel",
+    "settings.desc": "Read-only capture of web pages into your own DSH session and knowledge base. Supports Web and local Desktop sidebars via a local bridge, no API Key required. Chinese / English UI switch in Settings."
+  }
+};
+
+function browserLang() {
+  try {
+    const langs = (typeof navigator !== "undefined" && (navigator.languages || [navigator.language])) || [];
+    const first = (Array.isArray(langs) ? langs[0] : langs) || "";
+    return /^en/i.test(first) ? "en" : "zh";
+  } catch (e) { return "zh"; }
+}
+
+function getPreference() {
+  try {
+    const v = localStorage.getItem(LANG_KEY);
+    if (v === "zh" || v === "en" || v === "auto") return v;
+  } catch (e) {}
+  return "auto";
+}
+
+function resolveLocale(pref) {
+  const p = pref || getPreference();
+  return p === "auto" ? browserLang() : p;
+}
+
+function setPreference(value, source) {
+  const pref = value === "zh" || value === "en" ? value : "auto";
+  try { localStorage.setItem(LANG_KEY, pref); } catch (e) {}
+  try {
+    window.dispatchEvent(new StorageEvent("storage", { key: LANG_KEY, newValue: pref, url: location.href }));
+  } catch (e) {}
+  try {
+    window.dispatchEvent(new CustomEvent(LOCALE_EVENT, { detail: { preference: pref, source: source || "" } }));
+  } catch (e) {}
+  return resolveLocale();
+}
+
+function t(key, vars) {
+  const text = (DICT[resolveLocale()] && DICT[resolveLocale()][key]) || DICT.zh[key] || key;
+  if (!vars) return text;
+  return String(text).replace(/\{(\w+)\}/g, (_, name) => (vars[name] == null ? "" : String(vars[name])));
+}
+
+function subscribe(fn) {
+  const onStorage = (e) => { if (!e || e.key === LANG_KEY || e.key === null) fn(getPreference()); };
+  const onCustom = () => fn(getPreference());
+  window.addEventListener("storage", onStorage);
+  window.addEventListener(LOCALE_EVENT, onCustom);
+  return () => {
+    window.removeEventListener("storage", onStorage);
+    window.removeEventListener(LOCALE_EVENT, onCustom);
+  };
+}
+
+function applyStatic(root) {
+  const scope = root || document;
+  scope.querySelectorAll("[data-i18n]").forEach((el) => {
+    const key = el.getAttribute("data-i18n");
+    const text = t(key);
+    if (el.hasAttribute("data-i18n-placeholder") || el.tagName === "INPUT" || el.tagName === "TEXTAREA") el.placeholder = text;
+    else if (el.hasAttribute("data-i18n-html")) el.innerHTML = text;
+    else el.textContent = text;
+  });
+  scope.querySelectorAll("[data-i18n-placeholder]").forEach((el) => {
+    el.placeholder = t(el.getAttribute("data-i18n-placeholder"));
+  });
+  scope.querySelectorAll("[data-i18n-title]").forEach((el) => {
+    el.title = t(el.getAttribute("data-i18n-title"));
+  });
+  document.documentElement.lang = resolveLocale();
+  if (scope === document) applyDynamic();
+}
+
+function applyDynamic() {
+  try {
+    chrome.runtime.sendMessage({ type: "setLocale", locale: resolveLocale() }, () => {
+      void chrome.runtime.lastError;
+    });
+  } catch (e) {}
+}
+
+window.PageQAI18n = { LANG_KEY, getPreference, setPreference, resolveLocale, t, subscribe, applyStatic, applyDynamic };

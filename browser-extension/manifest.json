@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "DSH 页面问答 · 对话侧边栏",
-  "version": "0.4.15",
-  "description": "只读采集当前网页送入你自己的 DSH 会话与知识库提问；支持 Web 侧栏与本地 Desktop 双模式，经本地桥转发，无需 API Key",
+  "name": "DSH Page QA · Bilingual",
+  "version": "0.4.16",
+  "description": "Read-only capture of web pages into your own DSH session and knowledge base. Supports Web and local Desktop sidebars via a local bridge, no API Key required. Chinese / English UI switch in Settings.",
   "permissions": [
     "sidePanel",
     "tabs",
@@ -15,7 +15,7 @@
     "<all_urls>"
   ],
   "action": {
-    "default_title": "DSH 页面问答 · 对话侧边栏",
+    "default_title": "DSH Page QA · Conversation Side Panel",
     "default_popup": "popup.html"
   },
   "background": {

@@ -36,9 +36,15 @@ It does not click for you or submit forms. It puts you and the AI on the same pa
 
 If you spend the day in a browser, what you save is the window switching, the copying, the explaining, and the bit of context that usually gets lost in between.
 
-Open source under MIT, currently version 0.4.15. Install it, try one page, and see if it fits.
+Open source under MIT, currently version 0.4.16. Install it, try one page, and see if it fits.
 
 ## Architecture
+
+### Language / 界面语言
+
+The host settings page, the Chrome extension side panel / popup, and the built-in bridge Q&A UI are all bilingual. Switch between **Follow DSH (auto)**, **简体中文**, and **English** in **Settings → Interface language** (DSH web Settings, or the extension side panel's ⚙ gear); the choice is stored in `dsh_ui_lang` and applies immediately without reinstalling.
+
+宿主设置页、Chrome 扩展侧边栏/弹窗与内置桥问答界面均支持中英双语。在 **设置 → 界面语言**（DSH Web 设置，或扩展侧栏的 ⚙ 按钮）中选择 **跟随宿主 / 简体中文 / English** 即可即时切换，偏好保存在 `dsh_ui_lang`。
 
 ```
 Browser page (current tab / all tabs)
@@ -131,7 +137,7 @@ It does not click, fill or submit anything for you, and it does not convert vide
 
 ## Contributing / Roadmap
 
-Issues and PRs are welcome. Small things on the list for a later release (the current 0.4.15 is unchanged):
+Issues and PRs are welcome. Small things on the list for a later release (the current 0.4.16 is unchanged):
 
 - [x] A demo GIF for the README (added; a real desktop screencast is still welcome)
 - [ ] One-command install script for the Host bridge

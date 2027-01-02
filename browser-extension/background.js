@@ -6,13 +6,35 @@
 //   4) DNR 动态规则：剥离 DSH 域反嵌头（sidepanel iframe 内嵌 DSH 用）
 //   5) 配置保存 / 连接检测
 
-// 内置桥目标预设：服务器桥 / Win 本地 Desktop 桥。
+// Built-in bridge profiles: server bridge / local Windows Desktop bridge.
 // 切换预设 = 一键把 host/port/dshUrl 写回当前生效字段；采集链路只读当前字段，故切换对所有请求即时生效。
 const BUILTIN_PROFILES = [
   // 默认第一项 = 出厂默认目标：本地 Desktop。点设置可切到服务器或自定义桥。
-  { id: "local",  name: "本地 Desktop · 127.0.0.1", bridgeHost: "127.0.0.1", bridgePort: 7210, dshUrl: "http://127.0.0.1:3084" },
-  { id: "server", name: "服务器（自定义 · 请在设置中填写地址）", bridgeHost: "", bridgePort: 7210, dshUrl: "" },
+  { id: "local",  name: "Local Desktop · 127.0.0.1", nameZh: "本地 Desktop · 127.0.0.1", bridgeHost: "127.0.0.1", bridgePort: 7210, dshUrl: "http://127.0.0.1:3084" },
+  { id: "server", name: "Server (custom · set address in Settings)", nameZh: "服务器（自定义 · 请在设置中填写地址）", bridgeHost: "", bridgePort: 7210, dshUrl: "" },
 ];
+
+function tr(locale, en, zh) { return locale === "en" ? en : zh; }
+let currentUILocale = "zh";
+
+// Initialize from the shared preference key; keep in sync when other surfaces switch language.
+chrome.storage.local.get("dsh_ui_lang", (v) => {
+  const p = v && v.dsh_ui_lang;
+  if (p === "en" || p === "zh") currentUILocale = p;
+});
+chrome.storage.onChanged.addListener((changes, area) => {
+  if (area !== "local" || !changes.dsh_ui_lang) return;
+  const p = changes.dsh_ui_lang.newValue;
+  if (p === "en" || p === "zh") currentUILocale = p;
+});
+
+// Show localized built-in profile names without mutating stored custom presets.
+function localizedProfiles(profiles, locale) {
+  return (profiles || []).map((p) => {
+    const builtin = BUILTIN_PROFILES.find((x) => x.id === p.id);
+    return builtin && builtin.nameZh ? { ...p, name: tr(locale, builtin.name, builtin.nameZh) } : p;
+  });
+}
 
 const DEFAULTS = {
   // 出厂默认连本地 Desktop 桥；服务器桥在设置里一键切换。
@@ -40,7 +62,7 @@ try {
     const cfg = await getCfg().catch(() => null);
     if (cfg && cfg.clearMode === "panel-close") {
       await fetchJson("/context", "DELETE", null, cfg).catch(() => null);
-      notify({ kind: "clear", msg: "侧边栏关闭，上下文已自动清空" });
+      notify({ kind: "clear", msg: tr(currentUILocale, "Side panel closed; context cleared automatically", "侧边栏关闭，上下文已自动清空") });
     }
   });
 } catch (e) { console.error("sidePanel lifecycle events unavailable", e); }
@@ -50,7 +72,7 @@ chrome.runtime.onStartup.addListener(async () => {
   const cfg = await getCfg().catch(() => null);
   if (cfg && cfg.clearMode === "browser-start") {
     await fetchJson("/context", "DELETE", null, cfg).catch(() => null);
-    notify({ kind: "clear", msg: "浏览器启动，旧上下文已自动清空" });
+    notify({ kind: "clear", msg: tr(currentUILocale, "Browser started; previous context cleared", "浏览器启动，旧上下文已自动清空") });
   }
 });
 
@@ -99,7 +121,7 @@ async function getProfiles() {
 async function applyProfile(id) {
   const { profiles } = await getProfiles();
   const p = profiles.find((x) => x.id === id);
-  if (!p) return { code: 1, error: "未找到目标：" + id };
+  if (!p) return { code: 1, error: tr(currentUILocale, "Profile not found: " + id, "未找到目标：" + id) };
   const next = {
     bridgeHost: p.bridgeHost,
     bridgePort: p.bridgePort,
@@ -109,7 +131,9 @@ async function applyProfile(id) {
   await chrome.storage.local.set(next);
   const full = await getCfg();
   await updateDnr(full);
-  notify({ kind: "profile", msg: `已切换到：${p.name || p.id}（${p.bridgeHost}:${p.bridgePort}）` });
+  notify({ kind: "profile", msg: tr(currentUILocale,
+    `Switched to: ${tr(currentUILocale, p.name || p.id, p.nameZh || p.name || p.id)} (${p.bridgeHost}:${p.bridgePort})`,
+    `已切换到：${p.nameZh || p.name || p.id}（${p.bridgeHost}:${p.bridgePort}）`) });
   return { code: 0, cfg: full, profile: p };
 }
 
@@ -245,7 +269,7 @@ async function ensureCapacity(cfg) {
     const n = (j.data && j.data.pages || []).length;
     if (n >= cfg.clearLimit) {
       await fetchJson("/context", "DELETE", null, cfg);
-      notify({ kind: "clear", msg: `上下文达到 ${cfg.clearLimit} 页上限，已自动清空` });
+      notify({ kind: "clear", msg: tr(currentUILocale, `Context reached the ${cfg.clearLimit}-page limit and was cleared`, `上下文达到 ${cfg.clearLimit} 页上限，已自动清空`) });
     }
   } catch {}
 }
@@ -260,7 +284,9 @@ async function maybeAutoCapture(tab) {
   // 始终重新读取 → POST（桥按 URL+正文去重：内容变了会原地更新）
   const r = await captureTab(tab, true, cfg);
   if (r.ok) {
-    notify({ kind: "auto", ok: true, msg: r.updated ? `内容有变化，${r.code} 已更新` : `已采集 ${r.code}` });
+    notify({ kind: "auto", ok: true, msg: r.updated
+      ? tr(currentUILocale, `Content changed; ${r.code} updated`, `内容有变化，${r.code} 已更新`)
+      : tr(currentUILocale, `Captured ${r.code}`, `已采集 ${r.code}`) });
   }
 }
 
@@ -365,6 +391,22 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     const cfg = await getCfg();
 
     switch (msg.type) {
+      case "setLocale": {
+        const locale = msg.locale === "en" ? "en" : "zh";
+        currentUILocale = locale;
+        if (typeof chrome.i18n !== "undefined" && chrome.i18n.setUILanguage) {
+          try { await chrome.i18n.setUILanguage(locale); } catch (e) {}
+        }
+        const manifest = chrome.runtime.getManifest();
+        const name = locale === "en" ? "DSH Page QA · Bilingual" : "DSH 页面问答 · 对话侧边栏";
+        const desc = locale === "en"
+          ? "Read-only capture of web pages into your own DSH session and knowledge base. Supports Web and local Desktop sidebars via a local bridge, no API Key required. Chinese / English UI switch in Settings."
+          : "只读采集当前网页送入你自己的 DSH 会话与知识库提问；支持 Web 侧栏与本地 Desktop 双模式，经本地桥转发，无需 API Key。设置中可切换中英文界面。";
+        if (typeof chrome.action !== "undefined" && chrome.action.setTitle) {
+          try { await chrome.action.setTitle({ title: name }); } catch (e) {}
+        }
+        return sendResponse({ code: 0, ok: true, locale, version: manifest.version, name, description: desc });
+      }
       case "bridge": {
         const j = await fetchJson(msg.path || "/", msg.method || "GET", msg.body, cfg)
           .catch((e) => ({ code: 1, error: String(e && e.message || e) }));
@@ -385,19 +427,19 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
             const r = await captureTab(t, false, cfg);
             if (r.ok) added++;
           }
-          notify({ kind: "manual-all", msg: `已加载 ${added} 个新页面` });
+          notify({ kind: "manual-all", msg: tr(currentUILocale, `Done: ${added} new page(s) loaded`, `已加载 ${added} 个新页面`) });
           return sendResponse({ code: 0, data: { added } });
         }
         const [tab] = await chrome.tabs.query({ active: true, currentWindow: true }).catch(() => [null]);
         const r = await captureTab(tab, !!msg.force, cfg);
-        if (r.ok) notify({ kind: "manual", msg: `已记录 ${r.code} · ${hostOf(r.url)}` });
+        if (r.ok) notify({ kind: "manual", msg: tr(currentUILocale, `Captured ${r.code} · ${hostOf(r.url)}`, `已记录 ${r.code} · ${hostOf(r.url)}`) });
         return sendResponse({ code: r.ok ? 0 : 1, data: r, error: r.error });
       }
       case "captureShot": {
         // 独立截图采集：点击截图按钮 → 截可视区域 → 上传桥，自动加入上下文
         const r = await captureShot(cfg);
-        if (r.code === 0) notify({ kind: "manual", msg: `截图已加入 ${r.data.code}（第 ${r.data.seq} 张）` });
-        else notify({ kind: "manual", msg: "截图失败：" + r.error });
+        if (r.code === 0) notify({ kind: "manual", msg: tr(currentUILocale, `Screenshot added to ${r.data.code} (#${r.data.seq})`, `截图已加入 ${r.data.code}（第 ${r.data.seq} 张）`) });
+        else notify({ kind: "manual", msg: tr(currentUILocale, "Screenshot failed: " + r.error, "截图失败：" + r.error) });
         return sendResponse(r);
       }
       case "closePanel": {
@@ -413,14 +455,14 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
         // 删除单条上下文（桥 DELETE /context/:code，删除后编号重排保持连续）
         const j = await fetchJson(`/context/${encodeURIComponent(msg.code)}`, "DELETE", null, cfg)
           .catch((e) => ({ code: 1, error: String(e && e.message || e) }));
-        if (j.code === 0) notify({ kind: "clear", msg: `已删除 ${msg.code}（编号已重排）` });
+        if (j.code === 0) notify({ kind: "clear", msg: tr(currentUILocale, `Deleted ${msg.code}; numbers renumbered`, `已删除 ${msg.code}（编号已重排）`) });
         return sendResponse(j);
       }
       case "clearAll": {
         // 手动清空全部上下文（桥 DELETE /context，编号从 P1 重新开始）
         const j = await fetchJson("/context", "DELETE", null, cfg)
           .catch((e) => ({ code: 1, error: String(e && e.message || e) }));
-        if (j.code === 0) notify({ kind: "clear", msg: "上下文已清空" });
+        if (j.code === 0) notify({ kind: "clear", msg: tr(currentUILocale, "Context cleared", "上下文已清空") });
         return sendResponse(j);
       }
       case "saveCfg": {
@@ -431,7 +473,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
       }
       case "getProfiles": {
         const { profiles, activeId } = await getProfiles();
-        return sendResponse({ code: 0, profiles, activeId });
+        return sendResponse({ code: 0, profiles: localizedProfiles(profiles, currentUILocale), activeId });
       }
       case "switchProfile": {
         const r = await applyProfile(msg.id);
@@ -448,7 +490,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
       case "addProfile": {
         const { profiles } = await getProfiles();
         const p = msg.profile || {};
-        if (!p.bridgeHost) return sendResponse({ code: 1, error: "缺少 bridgeHost" });
+        if (!p.bridgeHost) return sendResponse({ code: 1, error: tr(currentUILocale, "bridgeHost is required", "缺少 bridgeHost") });
         const host = String(p.bridgeHost).trim().toLowerCase();
         const port = Number(p.bridgePort) || 7210;
         // 去重：同一 bridgeHost+bridgePort 已存在就不复制，直接切到那条。
@@ -476,9 +518,9 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
         const { profiles } = await getProfiles();
         const id = msg.id;
         const target = profiles.find((x) => x.id === id);
-        if (!target) return sendResponse({ code: 1, error: "未找到目标" });
+        if (!target) return sendResponse({ code: 1, error: tr(currentUILocale, "Profile not found", "未找到目标") });
         if (BUILTIN_PROFILES.some((x) => x.id === id)) {
-          return sendResponse({ code: 1, error: "内置目标不可删除" });
+          return sendResponse({ code: 1, error: tr(currentUILocale, "Built-in profile cannot be deleted", "内置目标不可删除") });
         }
         const list = profiles.filter((x) => x.id !== id);
         await chrome.storage.local.set({ bridgeProfiles: list });
@@ -513,20 +555,20 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
             status: healthOk ? 200 : 0,
             ok: healthOk,
             local: true,
-            error: healthOk ? undefined : "本地 DSH Desktop 桥未就绪（确认 Desktop 已启动）",
+            error: healthOk ? undefined : tr(currentUILocale, "Local DSH Desktop bridge not ready (start Desktop)", "本地 DSH Desktop 桥未就绪（确认 Desktop 已启动）"),
           });
         }
         // 服务器桥：先确认桥自身就绪，再无 cookie 探测 DSH：303=token 有效、401=token 无效/过期
-        if (!healthOk) return sendResponse({ code: 1, error: "桥未就绪（确认桥服务已启动）" });
+        if (!healthOk) return sendResponse({ code: 1, error: tr(currentUILocale, "Bridge not ready (start the bridge service)", "桥未就绪（确认桥服务已启动）") });
         const url = dshUrlOf(cfg);
-        if (!url) return sendResponse({ code: 1, error: "未配置 DSH 链接（请在设置里填 DSH 地址）" });
+        if (!url) return sendResponse({ code: 1, error: tr(currentUILocale, "DSH URL not configured (set it in Settings)", "未配置 DSH 链接（请在设置里填 DSH 地址）") });
         // DSH 探测目标只接受用户配置的站点地址，拒绝元数据/链路本地/凭据 URL。
         let dshTarget;
-        try { dshTarget = new URL(url); } catch { return sendResponse({ code: 1, error: "DSH 链接格式错误" }); }
+        try { dshTarget = new URL(url); } catch { return sendResponse({ code: 1, error: tr(currentUILocale, "Invalid DSH URL", "DSH 链接格式错误") }); }
         const badHost = /^(169\.254\.|metadata\.google\.internal$|metadata\.azure\.com$|100\.100\.100\.200$|fe80:|fc|fd)/i.test(dshTarget.hostname)
           || !!(dshTarget.username || dshTarget.password);
         if ((dshTarget.protocol !== "http:" && dshTarget.protocol !== "https:") || badHost) {
-          return sendResponse({ code: 1, error: "DSH 链接目标不允许" });
+          return sendResponse({ code: 1, error: tr(currentUILocale, "DSH URL target not allowed", "DSH 链接目标不允许") });
         }
         // 先走同源 HTTP 桥的 /dsh-probe（只探测服务器自己的 latest-token 链接）：
         // 1) 自签证书未安装时 MV3 fetch 直连 HTTPS 会直接 Failed to fetch，桥代探可拿到
@@ -553,7 +595,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
               certPem: bridged.certPem || null,
               certDownload: bridged.certDownload || null,
               certTrusted: false,
-              note: "服务器 token 有效；浏览器未信任自签证书，请安装证书后重启浏览器。",
+              note: tr(currentUILocale, "Server token is valid; install the self-signed certificate and restart the browser.", "服务器 token 有效；浏览器未信任自签证书，请安装证书后重启浏览器。"),
             });
           }
           // MV3 扩展 fetch 不能跳过自签证书校验；静默开一次标签页让 Chrome
@@ -585,7 +627,9 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
           certDownload: bridged && bridged.certDownload ? bridged.certDownload : null,
           certTrusted: bridged ? bridged.certTrusted : undefined,
           note: bridged && bridged.ok && !r ? bridged.note : undefined,
-          error: ok ? undefined : `DSH 不可达（${fetchErr || (bridged && bridged.error) || "检查网络/证书"}）`,
+          error: ok ? undefined : tr(currentUILocale,
+            `DSH unreachable (${fetchErr || (bridged && bridged.error) || "check network / certificate"})`,
+            `DSH 不可达（${fetchErr || (bridged && bridged.error) || "检查网络/证书"}）`),
         });
       }
       default:

@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="zh">
+<html lang="en">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>DSH 页面问答 · 对话侧边栏</title>
+<title data-i18n="title">DSH Page QA · Conversation Side Panel</title>
 <style>
   :root { color-scheme: light dark; }
   * { box-sizing: border-box; }
@@ -141,39 +141,47 @@
 <body>
   <header>
     <span class="dot" id="connDot"></span>
-    <label title="自动采集开关"><input type="checkbox" id="autoChk" /> 自动</label>
-    <select id="modeSel" title="采集范围（与壳程序一致）">
-      <option value="current">当前页</option>
-      <option value="all">全部页</option>
+    <label data-i18n-title="header.autoTitle"><input type="checkbox" id="autoChk" /> <span data-i18n="header.auto">Auto</span></label>
+    <select id="modeSel" data-i18n-title="header.modeTitle">
+      <option value="current" data-i18n="header.current">Current page</option>
+      <option value="all" data-i18n="header.all">All pages</option>
     </select>
-    <button id="capBtn" class="pri" title="手动采集（按上方采集范围执行）">采集</button>
-    <button id="shotBtn" title="截图当前页并加入上下文（覆盖读不到正文的页面）">📷</button>
-    <button id="setBtn" class="ghost" title="服务器设置">⚙</button>
+    <button id="capBtn" class="pri" data-i18n="header.captureBtn" data-i18n-title="header.captureTitle">Capture</button>
+    <button id="shotBtn" data-i18n-title="header.shotTitle">📷</button>
+    <button id="setBtn" class="ghost" data-i18n-title="header.settingTitle">⚙</button>
   </header>
 
   <section id="settings" hidden>
-    <div class="f" style="color:#888"><label>当前版本</label><span id="verTag"></span><span id="activeTag" style="margin-left:auto"></span></div>
-    <div class="f"><label>桥目标</label>
-      <select id="profileSel" title="切换桥目标：服务器 / Win 本地 Desktop / 自定义"></select>
-      <button id="addProfileBtn" class="ghost" title="把下面填写的地址保存为自定义目标（同地址不会重复）">+ 存为预设</button>
-      <button id="delProfileBtn" class="ghost" title="删除当前选中的自定义目标（内置目标不可删）">✕ 删除</button>
+    <div class="f" style="color:#888"><label data-i18n="settings.version">Version</label><span id="verTag"></span><span id="activeTag" style="margin-left:auto"></span></div>
+    <div class="f"><label data-i18n="settings.bridgeTarget">Bridge target</label>
+      <select id="profileSel" data-i18n-title="settings.bridgeTargetTitle"></select>
+      <button id="addProfileBtn" class="ghost" data-i18n="settings.addProfile" data-i18n-title="settings.addProfileTitle">+ Save as preset</button>
+      <button id="delProfileBtn" class="ghost" data-i18n="settings.delProfile" data-i18n-title="settings.delProfileTitle">✕ Delete</button>
     </div>
-    <div class="f"><label>服务器地址</label><input id="sHost" placeholder="127.0.0.1 或你的服务器地址" /></div>
-    <div class="f"><label>桥端口</label><input id="sPort" type="number" placeholder="7210" /></div>
-    <div class="f"><label>DSH 链接</label><input id="sDshUrl" placeholder="https://<你的服务器>:3083/?token=…" /></div>
-    <div class="f"><label>自动清空</label>
-      <select id="clearSel" title="上下文数据自动清空方式">
-        <option value="off">关闭（仅手动清空）</option>
-        <option value="panel-close">每次关闭侧边栏时清空</option>
-        <option value="browser-start">浏览器下次启动时清空</option>
-        <option value="count">超过页面数上限时清空</option>
+    <div class="f"><label data-i18n="settings.host">Server address</label><input id="sHost" data-i18n-placeholder="settings.host" placeholder="127.0.0.1 or your server address" /></div>
+    <div class="f"><label data-i18n="settings.port">Bridge port</label><input id="sPort" type="number" placeholder="7210" /></div>
+    <div class="f"><label data-i18n="settings.dshUrl">DSH URL</label><input id="sDshUrl" data-i18n-placeholder="settings.dshUrl" placeholder="https://<your-server>:3083/?token=…" /></div>
+    <div class="f"><label data-i18n="settings.clearMode">Auto clear</label>
+      <select id="clearSel" data-i18n-title="settings.clearModeTitle">
+        <option value="off" data-i18n="settings.clearOff">Off (manual clear only)</option>
+        <option value="panel-close" data-i18n="settings.clearPanelClose">Clear when the side panel closes</option>
+        <option value="browser-start" data-i18n="settings.clearBrowserStart">Clear the next time the browser starts</option>
+        <option value="count" data-i18n="settings.clearCount">Clear when the page limit is exceeded</option>
       </select>
     </div>
-    <div class="f" id="clearLimitRow" hidden><label>页面上限</label><input id="clearLimit" type="number" min="5" max="500" placeholder="50" /></div>
+    <div class="f" id="clearLimitRow" hidden><label data-i18n="settings.clearLimit">Page limit</label><input id="clearLimit" type="number" min="5" max="500" placeholder="50" /></div>
+    <div class="f" style="border-top:1px solid #e3e5e8;padding-top:8px"><label data-i18n="settings.language">Interface language</label>
+      <select id="langSel" aria-label="Interface language">
+        <option value="auto" data-i18n="settings.language.auto">Follow DSH</option>
+        <option value="zh" data-i18n="settings.language.zh">简体中文</option>
+        <option value="en" data-i18n="settings.language.en">English</option>
+      </select>
+    </div>
+    <div class="f" style="color:#888;font-size:11px"><label></label><span data-i18n="settings.language.hint">The side panel, DSH host and web settings share the same language preference.</span></div>
     <div class="row">
-      <button id="saveSet" class="pri">保存</button>
-      <button id="testBtn" class="ghost">测试连接</button>
-      <button id="openDshBtn" class="ghost" title="在新标签打开 DSH（用于信任自签证书）">新标签打开 DSH</button>
+      <button id="saveSet" class="pri" data-i18n="settings.save">Save</button>
+      <button id="testBtn" class="ghost" data-i18n="settings.test">Test connection</button>
+      <button id="openDshBtn" class="ghost" data-i18n="settings.openDsh" data-i18n-title="settings.openDshTitle">Open DSH in new tab</button>
       <span id="setMsg"></span>
     </div>
   </section>
@@ -181,41 +189,41 @@
   <main>
     <section id="left" class="hidden">
       <div class="card">
-        <div class="ctitle" id="curTitle">（当前标签页）</div>
+        <div class="ctitle" id="curTitle" data-i18n="left.currentTab">(current tab)</div>
         <div class="curl" id="curUrl"></div>
         <div class="cmeta" id="curMeta"></div>
       </div>
-      <div class="h">页面上下文 <span class="cnt" id="pgCnt"></span>
-        <button id="clearAllBtn" title="清空全部上下文（编号重新从 P1 开始）" class="ghost">清空</button>
-        <button id="refresh" class="ghost" title="刷新列表">↻</button></div>
-      <div class="pages" id="pages"><div class="empty">（暂无页面记录）</div></div>
+      <div class="h"><span data-i18n="left.pageContext">Page context</span> <span class="cnt" id="pgCnt"></span>
+        <button id="clearAllBtn" data-i18n="left.clearAll" data-i18n-title="left.clearAllTitle" class="ghost">Clear</button>
+        <button id="refresh" class="ghost" data-i18n-title="left.refreshTitle">↻</button></div>
+      <div class="pages" id="pages"><div class="empty" data-i18n="left.empty">(No pages yet — click Capture to start)</div></div>
     </section>
-    <div id="resizer" title="拖动横向调整宽度"></div>
+    <div id="resizer" data-i18n-title="left.resizerTitle"></div>
     <section id="right">
       <div id="ctxbar">
-        <button id="foldBtn" title="收起/展开页面上下文">◀</button>
-        <span id="ctxInfo">上下文：—</span>
-        <button id="fullBtn" title="在新标签打开网页版 DSH（全屏）">全屏 ↗</button>
+        <button id="foldBtn" data-i18n-title="dsh.foldTitle">◀</button>
+        <span id="ctxInfo" data-i18n="left.ctxNone">Context: —</span>
+        <button id="fullBtn" data-i18n="dsh.full" data-i18n-title="dsh.fullTitle">Full ↗</button>
       </div>
-      <iframe id="dsh" title="DSH 会话"></iframe>
-      <div id="dshHint">DSH 加载中…<br /><button id="dshHintBtn" class="pri" style="margin-top:8px">在新标签打开 DSH</button></div>
+      <iframe id="dsh" data-i18n-title="dsh.iframeTitle"></iframe>
+      <div id="dshHint" data-i18n="dsh.loading" data-i18n-html="1">Loading DSH…<br /><button id="dshHintBtn" class="pri" style="margin-top:8px">Open DSH in new tab</button></div>
 
       <!-- 本地 Desktop 模式：插件自建纯问答界面（会话 / 工作区 / 预设 / 模型 + 提问转发） -->
       <div id="qaPanel" hidden>
-        <div id="qaRelay"><span id="qaRelayStatus">转发器状态：检测中…</span><span id="qaPageCount" title="本次已采集的网页数">页面 0</span><button id="qaClearCtxBtn" class="ghost" title="清空已采集的网页上下文缓存">清空</button></div>
+        <div id="qaRelay"><span id="qaRelayStatus">● …</span><span id="qaPageCount" data-i18n="qa.pages" title="0">Pages 0</span><button id="qaClearCtxBtn" class="ghost" data-i18n="left.clearAll" data-i18n-title="set.qaClearCtxTitle">Clear</button></div>
         <div id="qaTools">
-          <select id="qaAttachSel" title="随问题附带的页面范围"><option value="current">当前页</option><option value="all">全部页</option><option value="none">仅索引</option></select>
-          <select id="qaSessionSel" title="会话"><option value="">（会话加载中）</option></select>
-          <button id="qaNewBtn" class="ghost" title="新建会话">＋</button>
-          <select id="qaWorkspaceSel" title="工作区"><option value="">工作区</option></select>
-          <select id="qaPresetSel" title="预设"><option value="">预设</option></select>
-          <select id="qaModelSel" title="模型"><option value="">模型</option></select>
+          <select id="qaAttachSel" data-i18n-title="set.qaAttachTitle"><option value="current" data-i18n="qa.attach.current">Current page</option><option value="all" data-i18n="qa.attach.all">All pages</option><option value="none" data-i18n="qa.attach.none">Index only</option></select>
+          <select id="qaSessionSel" data-i18n-title="set.qaSessionTitle"><option value="">…</option></select>
+          <button id="qaNewBtn" class="ghost" data-i18n-title="set.qaNewTitle">＋</button>
+          <select id="qaWorkspaceSel" data-i18n-title="set.qaWorkspaceTitle"><option value="" data-i18n="qa.workspace">Workspace</option></select>
+          <select id="qaPresetSel" data-i18n-title="set.qaPresetTitle"><option value="" data-i18n="qa.preset">Preset</option></select>
+          <select id="qaModelSel" data-i18n-title="set.qaModelTitle"><option value="" data-i18n="qa.model">Model</option></select>
         </div>
-        <div id="qaMsgs"><div class="qaEmpty">本地 DSH Desktop 问答<br />下方输入问题，转发到 DSH 桌面会话<br />你浏览过的网页会随问题一起带上（P1..Pn）<br />回答会镜像回这里</div></div>
+        <div id="qaMsgs"><div class="qaEmpty" data-i18n="set.qaEmpty" data-i18n-html="1">Local DSH Desktop Q&amp;A<br />Type a question below to forward it to the DSH Desktop session<br />Captured pages are attached (P1..Pn)<br />Replies are mirrored here</div></div>
         <div id="qaInputRow">
-          <textarea id="qaInput" placeholder="输入问题，转发到 DSH Desktop…"></textarea>
-          <button id="qaSend" class="pri">发送</button>
-          <button id="qaDiagBtn" class="ghost" title="拉取转发链路日志，排查问题卡在哪一环">诊断</button>
+          <textarea id="qaInput" data-i18n-placeholder="set.qaPlaceholder" placeholder="Type a question to forward to DSH Desktop…"></textarea>
+          <button id="qaSend" class="pri" data-i18n="set.qaSend">Send</button>
+          <button id="qaDiagBtn" class="ghost" data-i18n="set.qaDiag" data-i18n-title="set.qaDiagTitle">Diagnostics</button>
         </div>
         <div id="qaDiag" hidden></div>
       </div>
@@ -223,6 +231,7 @@
   </main>
 
   <div id="toast"></div>
+  <script src="i18n.js"></script>
   <script src="sidepanel.js"></script>
 </body>
 </html>

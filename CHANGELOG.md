@@ -1,5 +1,14 @@
 # 更新说明（Changelog）
 
+## 0.4.16 — 2027-01-02
+
+**主题：中英双语界面 + 设置页切换**
+
+- 宿主侧栏、网页设置页（`/pageqa/`）与 Chrome 扩展侧边栏 / popup 全量中英双语，默认英文界面，中文可选。
+- 统一偏好键 `dsh_ui_lang`（`auto` 跟随宿主 / `zh` / `en`），在 **设置 → 界面语言** 即时切换，Chrome 扩展侧栏 ⚙ 与 popup 也可切换。
+- 设置页新增 **Download Chrome extension (bilingual v0.4.16)** 下载入口（`/pageqa/api/extension.zip`）。
+- 扩展版本同步 `0.4.16`（manifest `name: DSH Page QA · Bilingual`）。
+
 ## 0.4.15 — 2026-12-24
 
 **主题：DSH 0.3.0-rc.4+ 跨站 iframe `forbidden` 的部署层修复说明**

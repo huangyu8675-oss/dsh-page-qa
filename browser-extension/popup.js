@@ -1,6 +1,15 @@
 // DSH 页面问答 — action popup：两个入口
 "use strict";
 
+PageQAI18n.applyStatic();
+PageQAI18n.subscribe(() => PageQAI18n.applyStatic());
+
+const langSel = document.getElementById("langSel");
+function syncLangSel() { if (langSel) langSel.value = PageQAI18n.getPreference(); }
+syncLangSel();
+PageQAI18n.subscribe(syncLangSel);
+if (langSel) langSel.addEventListener("change", () => PageQAI18n.setPreference(langSel.value, "popup"));
+
 // 出厂默认连本地 Desktop 桥；服务器桥在设置里切换。
 const DEFAULTS = { bridgeHost: "127.0.0.1", bridgePort: 7210, dshUrl: "http://127.0.0.1:3084" };
 

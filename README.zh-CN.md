@@ -35,9 +35,15 @@
 
 对天天在浏览器里干活的人来说，省下的就是每次切窗口、复制、解释的那几分钟。还有那几分钟里容易丢掉的东西。
 
-项目开源，MIT 协议，现在是 0.4.15 版。装上试一个页面，合不合适自己就知道了。
+项目开源，MIT 协议，现在是 0.4.16 版。装上试一个页面，合不合适自己就知道了。
 
 ## 架构
+
+### 界面语言 / Language
+
+宿主设置页、Chrome 扩展侧边栏/弹窗和内置桥问答界面均支持中英双语。在 **设置 → 界面语言**（DSH Web 设置，或扩展侧栏的 ⚙ 按钮）中选择 **跟随宿主 / 简体中文 / English**，切换立即生效，偏好保存在 `dsh_ui_lang`。
+
+The host settings page, Chrome extension side panel / popup, and built-in bridge Q&A UI are bilingual. Switch in **Settings → Interface language** between Follow DSH (auto), 简体中文 and English; the choice is stored in `dsh_ui_lang`.
 
 ```
 浏览器当前页 / 全部标签页
@@ -82,7 +88,7 @@ Chrome MV3 扩展   ──fetch──▶  本机桥 :7210
 
 如果确实需要跨站 iframe 带 cookie，执行 `browser-extension/scripts/patch-dsh-samesite-none.sh`（改 DSH 前先跟维护者确认）。
 
-**侧栏显示 `forbidden`（0.3.0-rc.4+ / 0.4.15）**：如果「测试连接」显示 `bridge OK · DSH token valid`，但嵌入的 DSH iframe 报 `forbidden`，是 DSH 的 `api-request-trust` 在鉴权前就拦掉了 `Sec-Fetch-Site: cross-site` 和非 http(s) 的 `Origin`（扩展 iframe 的 `chrome-extension://`）。这跟证书和 token 无关，也不用升级扩展。在受信任的 HTTPS 入口（nginx on 3083）的 `location /` 里清空转发的 `Sec-Fetch-Site` / `Sec-Fetch-Mode` / `Sec-Fetch-Dest` / `Origin` / `Referer`，然后 `nginx -t && nginx -s reload`、刷新侧栏。完整配置和验证命令见 [CHANGELOG.md](CHANGELOG.md) 的 `0.4.15`。
+**侧栏显示 `forbidden`（0.3.0-rc.4+ / 0.4.16）**：如果「测试连接」显示 `bridge OK · DSH token valid`，但嵌入的 DSH iframe 报 `forbidden`，是 DSH 的 `api-request-trust` 在鉴权前就拦掉了 `Sec-Fetch-Site: cross-site` 和非 http(s) 的 `Origin`（扩展 iframe 的 `chrome-extension://`）。这跟证书和 token 无关，也不用升级扩展。在受信任的 HTTPS 入口（nginx on 3083）的 `location /` 里清空转发的 `Sec-Fetch-Site` / `Sec-Fetch-Mode` / `Sec-Fetch-Dest` / `Origin` / `Referer`，然后 `nginx -t && nginx -s reload`、刷新侧栏。完整配置和验证命令见 [CHANGELOG.md](CHANGELOG.md) 的 `0.4.16`。
 
 ### 配置项
 
@@ -130,7 +136,7 @@ Deploy dsh-page-qa on this machine (both halves: browser extension + Host-side b
 
 ## 后续版本
 
-当前 0.4.15 的功能不动，下面是后续小版本的轻量候选：
+当前 0.4.16 的功能不动，下面是后续小版本的轻量候选：
 
 - [x] README 演示动图（已加；真机录屏仍欢迎）
 - [ ] Host 桥一键安装脚本
