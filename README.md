@@ -46,6 +46,10 @@ The host settings page, the Chrome extension side panel / popup, and the built-i
 
 宿主设置页、Chrome 扩展侧边栏/弹窗与内置桥问答界面均支持中英双语。在 **设置 → 界面语言**（DSH Web 设置，或扩展侧栏的 ⚙ 按钮）中选择 **跟随宿主 / 简体中文 / English** 即可即时切换，偏好保存在 `dsh_ui_lang`。
 
+When the server has `pageqa-server` deployed, the extension's ⚙ Settings also shows a **Server setup page** link (pairing URL, client certificate, Nginx config, extension package). It appears only after `/pageqa/api/info` responds with the expected server info.
+
+服务器端部署了 `pageqa-server` 时，扩展 ⚙ 设置里还会出现 **服务器部署页** 链接（配对链接、客户端证书、Nginx 配置、扩展包）；仅当 `/pageqa/api/info` 返回预期的服务器信息时显示。
+
 ```
 Browser page (current tab / all tabs)
         │  read-only text or screenshot

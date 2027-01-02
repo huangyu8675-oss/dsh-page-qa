@@ -169,6 +169,39 @@ async function testBridge() {
   setConn("");
   const r = await sw({ type: "testBridge" });
   setConn(r.code === 0 && r.health && r.health.ok ? "ok" : "err");
+  probeServerPage();
+}
+
+// 仅当服务器已部署 pageqa-server（/pageqa/api/info 返回特征字段）时，在设置里显示部署页访问地址
+async function probeServerPage() {
+  const row = $("serverPageRow"), link = $("serverPageLink");
+  if (!row || !link) return;
+  row.hidden = true;
+  const c = await loadCfg();
+  let origin;
+  try {
+    const u = new URL((c.dshUrl || "").trim());
+    const h = u.hostname.toLowerCase().replace(/^\[|\]$/g, "");
+    if (u.protocol !== "https:" && u.protocol !== "http:") return;
+    if (h === "127.0.0.1" || h === "localhost" || h === "::1" || h.endsWith(".local")) return;
+    if (/^(169\.254\.|metadata\.google\.internal$|metadata\.azure\.com$|100\.100\.100\.200$|fe80:|fc|fd)/i.test(h)) return;
+    if (u.username || u.password) return;
+    origin = u.origin;
+  } catch { return; }
+  try {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 4000);
+    const res = await fetch(`${origin}/pageqa/api/info`, { signal: ctrl.signal, credentials: "omit" });
+    clearTimeout(timer);
+    if (!res.ok) return;
+    const info = await res.json();
+    if (!info || typeof info.listenPort !== "number" || !info.certEndpoint) return;
+    const url = `${origin}/pageqa/`;
+    link.href = url;
+    link.textContent = url;
+    link.title = t("settings.serverPageTitle");
+    row.hidden = false;
+  } catch {}
 }
 
 // ── 当前活动标签卡片（左栏内）──
@@ -638,6 +671,7 @@ async function init() {
     }
     msg.className = bridgeOk && d.ok ? "" : "err";
     msg.textContent = t("set.testLine", { bridge: bridgeOk ? t("set.ok") : t("set.fail"), dsh: dshText });
+    probeServerPage();
   };
 
   $("openDshBtn").onclick = async () => {

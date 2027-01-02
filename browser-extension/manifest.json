@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "DSH Page QA · Bilingual",
-  "version": "0.4.16",
+  "version": "0.4.17",
   "description": "Read-only capture of web pages into your own DSH session and knowledge base. Supports Web and local Desktop sidebars via a local bridge, no API Key required. Chinese / English UI switch in Settings.",
   "permissions": [
     "sidePanel",
